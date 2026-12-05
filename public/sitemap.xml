@@ -1,136 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Homepage -->
   <url>
-    <loc>https://theliteraryscientist.com/</loc>
+    <loc>https://theliteraryscientist.org/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
   <!-- Current Issue & Archive -->
   <url>
-    <loc>https://theliteraryscientist.com/current-issue</loc>
+    <loc>https://theliteraryscientist.org/current-issue</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/archive</loc>
+    <loc>https://theliteraryscientist.org/archive</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/issues</loc>
+    <loc>https://theliteraryscientist.org/issues</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/special-collections</loc>
+    <loc>https://theliteraryscientist.org/special-collections</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/glossa-special-collections</loc>
+    <loc>https://theliteraryscientist.org/glossa-special-collections</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Submissions & Author Information -->
   <url>
-    <loc>https://theliteraryscientist.com/call-for-papers</loc>
+    <loc>https://theliteraryscientist.org/call-for-papers</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/submission</loc>
+    <loc>https://theliteraryscientist.org/submission</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/author-guidelines</loc>
+    <loc>https://theliteraryscientist.org/author-guidelines</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/template</loc>
+    <loc>https://theliteraryscientist.org/template</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/anonymous-review</loc>
+    <loc>https://theliteraryscientist.org/anonymous-review</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
 
   <!-- Editorial & Governance -->
   <url>
-    <loc>https://theliteraryscientist.com/about</loc>
+    <loc>https://theliteraryscientist.org/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/editorial-board</loc>
+    <loc>https://theliteraryscientist.org/editorial-board</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/team</loc>
+    <loc>https://theliteraryscientist.org/team</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/become-reviewer</loc>
+    <loc>https://theliteraryscientist.org/become-reviewer</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/governance</loc>
+    <loc>https://theliteraryscientist.org/governance</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
 
   <!-- Journal Policies & Ethics -->
   <url>
-    <loc>https://theliteraryscientist.com/journal-policies</loc>
+    <loc>https://theliteraryscientist.org/journal-policies</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/publisher-policies</loc>
+    <loc>https://theliteraryscientist.org/publisher-policies</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/ethics</loc>
+    <loc>https://theliteraryscientist.org/ethics</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
 
   <!-- Discovery & Search -->
   <url>
-    <loc>https://theliteraryscientist.com/search</loc>
+    <loc>https://theliteraryscientist.org/search</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/contact</loc>
+    <loc>https://theliteraryscientist.org/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/privacy-policy</loc>
+    <loc>https://theliteraryscientist.org/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/terms-of-use</loc>
+    <loc>https://theliteraryscientist.org/terms-of-use</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://theliteraryscientist.com/accessibility</loc>
+    <loc>https://theliteraryscientist.org/accessibility</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

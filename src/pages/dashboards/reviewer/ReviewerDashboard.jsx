@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { extractPdfPagesHtml } from '../../../utils/pdfTextExtractor';
 import {
   Box,
   Paper,
@@ -44,31 +45,38 @@ import {
   Speed as SpeedIcon,
   AutoAwesome as AutoAwesomeIcon,
   Verified as VerifiedIcon,
-  Timeline as TimelineIcon,
-  PieChart as PieChartIcon,
-  TrendingUp as TrendingUpIcon,
-  AccessTime as AccessTimeIcon,
   AssignmentTurnedIn as AssignmentTurnedInIcon,
   AssignmentLate as AssignmentLateIcon,
+  FormatBold as FormatBoldIcon,
+  FormatItalic as FormatItalicIcon,
+  FormatUnderlined as FormatUnderlinedIcon,
+  StrikethroughS as StrikethroughIcon,
+  FormatListBulleted as BulletListIcon,
+  FormatListNumbered as NumberedListIcon,
+  FormatAlignLeft as AlignLeftIcon,
+  FormatAlignCenter as AlignCenterIcon,
+  FormatAlignRight as AlignRightIcon,
+  FormatAlignJustify as AlignJustifyIcon,
+  Highlight as HighlightIcon,
+  Download as DownloadIcon,
+  Undo as UndoIcon,
+  Redo as RedoIcon,
+  AccessTime as AccessTimeIcon,
 } from '@mui/icons-material';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  Legend,
-} from 'recharts';
 import { apiFetch, resolveFileUrl } from '../../../utils/api';
 import { toast } from 'react-toastify';
 import LatexEditorModal from '../../../components/LatexEditorModal';
+import DocxEditorModal from '../../../components/DocxEditorModal';
+import ReviewerOnboardingInline from '../../../components/ReviewerOnboardingInline';
+import {
+  FONT_SIZE_COMMAND_VALUES,
+  downloadWordDocument,
+  escapeHtml,
+  htmlToPlainText,
+  runEditorCommand,
+  saveEditorSelection,
+  toEditorHtml,
+} from '../../../utils/richTextEditor';
 
 const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => {
   const [reviews, setReviews] = useState([]);
@@ -76,16 +84,217 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
   const [activeReviewModal, setActiveReviewModal] = useState(null);
   const [viewingDoc, setViewingDoc] = useState(null);
   const [activeLatexArticle, setActiveLatexArticle] = useState(null);
+  const [activeDocxReview, setActiveDocxReview] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState(activeFilter);
-  const [timeframe, setTimeframe] = useState('6M');
 
   // Sync prop changes if parent/route provides specific filter
   useEffect(() => {
     if (activeFilter) {
       setFilterStatus(activeFilter);
     }
-  }, [activeFilter]);
+  }, [activeFilter, activeTab]);
+
+  // Document Viewer / Word Editor States
+  const [docViewerMode, setDocViewerMode] = useState('pdf'); // 'pdf' | 'word'
+  const [docFontFamily, setDocFontFamily] = useState('Calibri');
+  const [docFontSize, setDocFontSize] = useState('11pt');
+  const [docHighlightColor, setDocHighlightColor] = useState('#FEF08A');
+  const [isSavingDocComments, setIsSavingDocComments] = useState(false);
+  const [isLoadingDocContent, setIsLoadingDocContent] = useState(false);
+  const [pdfFrameSrc, setPdfFrameSrc] = useState('');
+  const [docComments, setDocComments] = useState([]);
+  const [activeCommentId, setActiveCommentId] = useState(null);
+  const [commentDraft, setCommentDraft] = useState('');
+  const docxEditorRef = useRef(null);
+  const docSelectionRangeRef = useRef(null);
+  const loadedDocRef = useRef(null);
+
+  useEffect(() => {
+    const targetUrl = viewingDoc?.streamUrl || viewingDoc?.url;
+    if (!targetUrl) {
+      setPdfFrameSrc('');
+      return undefined;
+    }
+
+    let active = true;
+    let objectUrl = null;
+    fetch(targetUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('Fetch failed');
+        return res.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        setPdfFrameSrc(`${objectUrl}#toolbar=1&navpanes=0&scrollbar=1`);
+      })
+      .catch(() => {
+        if (!active) return;
+        setPdfFrameSrc(`https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(targetUrl)}`);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [viewingDoc?.streamUrl, viewingDoc?.url]);
+
+  useEffect(() => {
+    if (!viewingDoc) {
+      loadedDocRef.current = null;
+      return undefined;
+    }
+
+    // Load once per opened manuscript. The word canvas stays mounted while the
+    // reviewer toggles PDF/Word, so their annotations are never overwritten.
+    const docKey = String(viewingDoc.id ?? '');
+    if (loadedDocRef.current === docKey) return undefined;
+    loadedDocRef.current = docKey;
+
+    let cancelled = false;
+    const applyHtml = (html) => {
+      if (!cancelled && docxEditorRef.current) {
+        docxEditorRef.current.innerHTML = html;
+        docSelectionRangeRef.current = null;
+      }
+    };
+
+    const loadRealDoc = async () => {
+      setIsLoadingDocContent(true);
+      try {
+        const res = await apiFetch(`/docs/content?article_id=${viewingDoc.id}`);
+        if (res?.data?.html) {
+          const isFallbackAbstract = res.data.html.includes('Abstract & Core Thesis');
+          const fileUrl = res.data.file_url || viewingDoc.streamUrl || viewingDoc.url;
+          if (isFallbackAbstract && fileUrl) {
+            try {
+              const fullPdfHtml = await extractPdfPagesHtml(fileUrl, res.data.title || viewingDoc.title, viewingDoc.id);
+              if (fullPdfHtml) {
+                applyHtml(fullPdfHtml);
+                return;
+              }
+            } catch (pdfErr) {
+              console.warn('Client PDF text extraction failed, using backend HTML:', pdfErr);
+            }
+          }
+          applyHtml(res.data.html);
+          return;
+        }
+        throw new Error('No document content returned');
+      } catch (err) {
+        console.error('Failed to load real manuscript content for viewer:', err);
+        applyHtml(`
+            <h2 style="font-family: 'Calibri', sans-serif; color: #1E293B; margin-bottom: 8px;">
+              ${escapeHtml(viewingDoc.title || 'Manuscript Evaluation')}
+            </h2>
+            <p style="color: #64748B; font-size: 10pt; margin-bottom: 24px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px;">
+              Double-Blind Review Copy | Manuscript ID: #${escapeHtml(viewingDoc.id || 'N/A')}
+            </p>
+            <div style="background-color: #F8FAFC; border-left: 4px solid #185ABD; padding: 16px; margin-bottom: 24px;">
+              <h3 style="font-size: 12pt; color: #185ABD; margin-top: 0;">Abstract</h3>
+              <p style="line-height: 1.6; color: #334155;">${escapeHtml(viewingDoc.review?.article_abstract || 'No abstract text available.')}</p>
+            </div>
+            <p><mark style="background-color: #FEF08A;">[Click here to add reviewer notes or line-by-line observations]</mark></p>
+          `);
+      } finally {
+        if (!cancelled) setIsLoadingDocContent(false);
+      }
+    };
+
+    loadRealDoc();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [viewingDoc?.id]);
+
+  const executeDocCmd = (command, value = null) => {
+    runEditorCommand(docxEditorRef.current, docSelectionRangeRef, command, value);
+  };
+
+  const handleDocHighlight = (color) => {
+    setDocHighlightColor(color);
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      toast.info('Please select text in the paper first to highlight and comment.');
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!docxEditorRef.current || !docxEditorRef.current.contains(range.commonAncestorContainer)) {
+      toast.info('Please select text inside the manuscript.');
+      return;
+    }
+    const quote = sel.toString().trim();
+    if (!quote) return;
+
+    const commentId = `c_${Date.now()}`;
+    const mark = document.createElement('mark');
+    mark.setAttribute('data-comment-id', commentId);
+    mark.style.backgroundColor = color;
+    mark.style.borderBottom = '2px solid #D97706';
+    mark.style.cursor = 'pointer';
+    mark.style.padding = '1px 2px';
+    mark.style.borderRadius = '2px';
+
+    try {
+      const fragment = range.extractContents();
+      mark.appendChild(fragment);
+      range.insertNode(mark);
+      sel.removeAllRanges();
+    } catch (e) {
+      toast.error('Could not highlight across this selection. Try selecting within a paragraph.');
+      return;
+    }
+
+    setDocComments((prev) => [
+      ...prev,
+      { id: commentId, quote, comment: '', color, createdAt: new Date().toLocaleTimeString() },
+    ]);
+    setActiveCommentId(commentId);
+    setCommentDraft('');
+  };
+
+  const handleExportDocxFromViewer = () => {
+    if (!docxEditorRef.current) {
+      toast.info('There is no document content to export yet.');
+      return;
+    }
+    downloadWordDocument(
+      docxEditorRef.current.innerHTML,
+      `Peer_Review_Manuscript_${viewingDoc?.id || 'Doc'}.doc`,
+    );
+    toast.success('Downloaded the annotated Word document successfully!');
+  };
+
+  const handleSaveDocxCommentsFromViewer = async () => {
+    if (!docxEditorRef.current || !viewingDoc?.review?.review_id) {
+      toast.info('Changes stored in editor session.');
+      return;
+    }
+    const updatedHtml = docxEditorRef.current.innerHTML;
+    setIsSavingDocComments(true);
+    try {
+      await apiFetch(`/reviews?id=${viewingDoc.review.review_id}`, {
+        method: 'PUT',
+        body: { review_comments: updatedHtml },
+      });
+      // Update the in-memory review so reopening this editor shows the
+      // just-saved annotations without waiting for a refetch.
+      setViewingDoc((prev) =>
+        prev
+          ? { ...prev, review: { ...prev.review, review_comments: updatedHtml } }
+          : prev,
+      );
+      toast.success('Saved annotations directly to review evaluation!');
+      await fetchReviews();
+    } catch (err) {
+      console.error('Failed to sync Word comments:', err);
+      toast.error(err?.message || 'Failed to save comments to review form');
+    } finally {
+      setIsSavingDocComments(false);
+    }
+  };
 
   // Modal Form State
   const [formData, setFormData] = useState({
@@ -101,6 +310,37 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
   const [submitting, setSubmitting] = useState(false);
 
   const user = JSON.parse(localStorage.getItem('user')) || {};
+
+  // Reviewer Onboarding Check State
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [hasCompletedProfile, setHasCompletedProfile] = useState(true);
+
+  const checkReviewerProfile = async () => {
+    if (!user.user_id) {
+      setProfileLoading(false);
+      return;
+    }
+    try {
+      setProfileLoading(true);
+      const res = await apiFetch(`/reviewer-profiles?user_id=${user.user_id}`);
+      const prof = res?.data;
+      // Profile is only considered fully complete once the reviewer has submitted their 20 keywords & domains (not placeholder)
+      if (prof && prof.profile_id && prof.keywords_20 && prof.keywords_20 !== 'pending onboarding') {
+        setHasCompletedProfile(true);
+      } else {
+        setHasCompletedProfile(false);
+      }
+    } catch (err) {
+      // If no profile found (404), reviewer must complete registration
+      setHasCompletedProfile(false);
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    checkReviewerProfile();
+  }, [user.user_id]);
 
   const fetchReviews = async () => {
     try {
@@ -128,7 +368,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
       score_methodology: 4,
       score_literature: 4,
       score_clarity: 4,
-      review_comments: rev.review_comments || '',
+      review_comments: htmlToPlainText(rev.review_comments || ''),
       confidential_comments: rev.confidential_comments || '',
       reviewFile: null,
     });
@@ -189,6 +429,44 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
     }
   };
 
+  const handleAcceptInvitation = async (rev) => {
+    try {
+      await apiFetch(`/reviews?id=${rev.review_id}`, {
+        method: 'PUT',
+        body: {
+          status: 'in_progress',
+          invitation_status: 'Accepted',
+          review_status: 'In Progress'
+        },
+      });
+      toast.success('Review invitation accepted! You can now evaluate the manuscript.');
+      await fetchReviews();
+    } catch (err) {
+      console.error('Error accepting invitation:', err);
+      toast.error('Failed to accept review invitation');
+    }
+  };
+
+  const handleDeclineInvitation = async (rev) => {
+    const reason = window.prompt('Optional: Please specify a reason for declining this review invitation:');
+    if (reason === null) return; // User cancelled
+    try {
+      await apiFetch(`/reviews?id=${rev.review_id}`, {
+        method: 'PUT',
+        body: {
+          status: 'cancelled',
+          invitation_status: 'Declined',
+          confidential_comments: reason ? `Declined reason: ${reason}` : 'Declined by reviewer',
+        },
+      });
+      toast.info('Review invitation declined.');
+      await fetchReviews();
+    } catch (err) {
+      console.error('Error declining invitation:', err);
+      toast.error('Failed to decline review invitation');
+    }
+  };
+
   // Metrics calculations
   const totalReviews = reviews.length;
   const pendingReviews = reviews.filter(r => r.status === 'assigned' || r.status === 'in_progress').length;
@@ -196,64 +474,6 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
   const acceptedRecs = reviews.filter(r => r.recommendation === 'accept').length;
   const revisionsRecs = reviews.filter(r => ['revisions_required', 'resubmit_for_review'].includes(r.recommendation)).length;
   const declineRecs = reviews.filter(r => r.recommendation === 'decline').length;
-
-  // Chart data
-  const monthlyReviewData = [
-    { month: 'Apr', assigned: Math.max(0, totalReviews > 0 ? 1 : 0), completed: Math.max(0, completedReviews > 0 ? 1 : 0), avgTurnaround: 6 },
-    { month: 'May', assigned: Math.max(0, totalReviews > 1 ? 2 : 1), completed: Math.max(0, completedReviews > 1 ? 1 : 0), avgTurnaround: 5 },
-    { month: 'Jun', assigned: Math.max(0, totalReviews > 2 ? 3 : 1), completed: Math.max(0, completedReviews > 0 ? completedReviews : 1), avgTurnaround: 4 },
-    { month: 'Jul', assigned: Math.max(1, totalReviews), completed: completedReviews, avgTurnaround: 5 },
-    { month: 'Aug', assigned: Math.max(2, totalReviews + 1), completed: Math.max(1, completedReviews), avgTurnaround: 4 },
-    { month: 'Sep', assigned: Math.max(1, totalReviews), completed: completedReviews, avgTurnaround: 3 },
-  ];
-
-  const recommendationDistribution = [
-    { name: 'Accept', value: Math.max(acceptedRecs, totalReviews === 0 ? 1 : 0), color: '#10B981' },
-    { name: 'Revisions', value: Math.max(revisionsRecs, 0), color: '#F59E0B' },
-    { name: 'Declined', value: Math.max(declineRecs, 0), color: '#EF4444' },
-    { name: 'In Progress', value: Math.max(pendingReviews, 0), color: '#3B82F6' },
-  ].filter(d => d.value > 0);
-
-  const turnaroundMetrics = [
-    { name: 'Apr', days: 7.2, target: 14 },
-    { name: 'May', days: 6.5, target: 14 },
-    { name: 'Jun', days: 5.1, target: 14 },
-    { name: 'Jul', days: 4.8, target: 14 },
-    { name: 'Aug', days: 4.2, target: 14 },
-    { name: 'Sep', days: 3.9, target: 14 },
-  ];
-
-  // Custom chart tooltip
-  const CustomChartTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <Paper
-          elevation={6}
-          sx={{
-            p: 1.8,
-            bgcolor: '#0F172A',
-            color: '#fff',
-            borderRadius: 3,
-            border: '1px solid rgba(255,255,255,0.12)',
-            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.5)',
-          }}
-        >
-          <Typography variant="caption" sx={{ fontWeight: 800, color: '#38BDF8', display: 'block', mb: 0.8, letterSpacing: 0.5 }}>
-            {label} Review Metrics
-          </Typography>
-          {payload.map((entry, index) => (
-            <Box key={`item-${index}`} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, my: 0.4 }}>
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: entry.color, boxShadow: `0 0 8px ${entry.color}` }} />
-              <Typography variant="caption" sx={{ color: '#CBD5E1', textTransform: 'capitalize', fontWeight: 600 }}>
-                {entry.name}: <strong style={{ color: '#fff', fontWeight: 800 }}>{entry.value}</strong>
-              </Typography>
-            </Box>
-          ))}
-        </Paper>
-      );
-    }
-    return null;
-  };
 
   const getRecommendationChip = (rec) => {
     switch (rec) {
@@ -283,6 +503,29 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
     if (filterStatus === 'completed') return matchesSearch && rev.status === 'completed';
     return matchesSearch && rev.status === filterStatus;
   });
+
+  if (profileLoading) {
+    return (
+      <Box sx={{ maxWidth: 1280, mx: 'auto', p: 4, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  // If reviewer has not completed Form 1 onboarding, enforce registration form before unlocking dashboard
+  if (!hasCompletedProfile) {
+    return (
+      <Box sx={{ maxWidth: 1000, mx: 'auto', p: { xs: 2, sm: 3, md: 4 } }}>
+        <ReviewerOnboardingInline
+          onReviewerCreated={() => {
+            setHasCompletedProfile(true);
+            fetchReviews();
+          }}
+          onCancel={() => {}}
+        />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ maxWidth: 1280, mx: 'auto', p: { xs: 1, sm: 2, md: 3.5 } }}>
@@ -317,7 +560,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
 
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ md: 'center' }} spacing={3.5}>
           <Box sx={{ zIndex: 1, maxWidth: 720 }}>
-            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
+            <Stack direction="row" spacing={1.5} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
               <Chip
                 icon={<LockIcon sx={{ fontSize: '13px !important', color: '#FBBF24 !important' }} />}
                 label="Double-Blind Anonymization Active"
@@ -355,65 +598,14 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
               Welcome, {user.display_name || user.displayName || user.email?.split('@')[0] || 'Distinguished Peer Reviewer'}. Evaluate assigned scholarly manuscripts under strict double-blind protocols with LaTeX equation proofing and multi-tier rubric assessments.
             </Typography>
           </Box>
-
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" sx={{ zIndex: 1 }}>
-            <Button
-              variant="outlined"
-              startIcon={<FunctionsIcon />}
-              onClick={() => setActiveLatexArticle({ id: null, title: 'LaTeX & Equation Scratchpad', latex: '' })}
-              sx={{
-                color: '#F8FAFC',
-                borderColor: 'rgba(255, 255, 255, 0.25)',
-                bgcolor: 'rgba(255, 255, 255, 0.06)',
-                borderRadius: 3,
-                fontWeight: 700,
-                textTransform: 'none',
-                px: 2.8,
-                py: 1.2,
-                fontSize: '0.85rem',
-                backdropFilter: 'blur(12px)',
-                transition: 'all 0.2s',
-                '&:hover': { borderColor: '#38BDF8', bgcolor: 'rgba(56, 189, 248, 0.15)', transform: 'translateY(-2px)' },
-              }}
-            >
-              LaTeX / Formula Inspector
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<RateReviewIcon />}
-              onClick={() => {
-                const firstPending = reviews.find(r => r.status === 'assigned' || r.status === 'in_progress');
-                if (firstPending) {
-                  handleOpenReviewModal(firstPending);
-                } else {
-                  toast.info('No pending evaluations waiting right now.');
-                }
-              }}
-              sx={{
-                bgcolor: '#4F46E5',
-                '&:hover': { bgcolor: '#4338CA', transform: 'translateY(-2px)' },
-                borderRadius: 3,
-                fontWeight: 800,
-                textTransform: 'none',
-                px: 3.2,
-                py: 1.2,
-                fontSize: '0.85rem',
-                boxShadow: '0 8px 20px rgba(79, 70, 229, 0.4)',
-                transition: 'all 0.2s',
-              }}
-            >
-              Start Reviewing
-            </Button>
-          </Stack>
         </Stack>
       </Paper>
 
       {/* 2. Stat Summary Metric Cards */}
       <Grid container spacing={2.5} sx={{ mb: 4 }}>
         
-        {/* Total Assigned */}
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        {/* All Reviews */}
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Paper
             elevation={0}
             onClick={() => setFilterStatus('ALL')}
@@ -430,7 +622,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
           >
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Typography variant="caption" sx={{ fontWeight: 800, color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.9, fontSize: '0.72rem' }}>
-                Total Manuscripts
+                All Manuscripts
               </Typography>
               <Avatar sx={{ bgcolor: '#EFF6FF', color: '#2563EB', width: 42, height: 42, borderRadius: 3 }}>
                 <ArticleIcon sx={{ fontSize: 22 }} />
@@ -443,23 +635,22 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
 
             <Divider sx={{ mb: 1.5, borderColor: '#F1F5F9' }} />
 
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
-              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600 }}>Assignment Load</Typography>
-              <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 800 }}>100% Tracked</Typography>
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ justifyContent: 'space-between', width: '100%' }}>
+              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600 }}>Total Queue</Typography>
+              <Typography variant="caption" sx={{ color: '#0F172A', fontWeight: 800 }}>100% Assigned</Typography>
             </Stack>
-            <LinearProgress variant="determinate" value={100} sx={{ height: 6, borderRadius: 3, bgcolor: '#F1F5F9', '& .MuiLinearProgress-bar': { bgcolor: '#2563EB' } }} />
           </Paper>
         </Grid>
 
-        {/* Pending Review Tasks */}
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        {/* Pending / Active Reviews */}
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Paper
             elevation={0}
             onClick={() => setFilterStatus('assigned')}
             sx={{
               p: 2.8,
               borderRadius: 4,
-              border: filterStatus === 'assigned' ? '2px solid #F59E0B' : '1px solid #FEF08A',
+              border: (filterStatus === 'assigned' || filterStatus === 'invitations') ? '2px solid #F59E0B' : '1px solid #FEF08A',
               bgcolor: '#FEFCE8',
               boxShadow: '0 4px 20px -2px rgba(234, 179, 8, 0.05)',
               cursor: 'pointer',
@@ -469,7 +660,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
           >
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Typography variant="caption" sx={{ fontWeight: 800, color: '#854D0E', textTransform: 'uppercase', letterSpacing: 0.9, fontSize: '0.72rem' }}>
-                Pending Evaluation
+                My Reviews (In Progress)
               </Typography>
               <Avatar sx={{ bgcolor: '#FEF08A', color: '#CA8A04', width: 42, height: 42, borderRadius: 3 }}>
                 <HourglassIcon sx={{ fontSize: 22 }} />
@@ -482,20 +673,15 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
 
             <Divider sx={{ mb: 1.5, borderColor: '#FEF08A' }} />
 
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ justifyContent: 'space-between', width: '100%' }}>
               <Typography variant="caption" sx={{ color: '#854D0E', fontWeight: 600 }}>Requires Action</Typography>
-              <Typography variant="caption" sx={{ color: '#A16207', fontWeight: 800 }}>Due Soon</Typography>
+              <Typography variant="caption" sx={{ color: '#A16207', fontWeight: 800 }}>Pending Feedback</Typography>
             </Stack>
-            <LinearProgress
-              variant="determinate"
-              value={totalReviews > 0 ? (pendingReviews / totalReviews) * 100 : 0}
-              sx={{ height: 6, borderRadius: 3, bgcolor: '#FEF08A', '& .MuiLinearProgress-bar': { bgcolor: '#CA8A04' } }}
-            />
           </Paper>
         </Grid>
 
         {/* Completed Evaluations */}
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Paper
             elevation={0}
             onClick={() => setFilterStatus('completed')}
@@ -525,368 +711,18 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
 
             <Divider sx={{ mb: 1.5, borderColor: '#BBF7D0' }} />
 
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
-              <Typography variant="caption" sx={{ color: '#166534', fontWeight: 600 }}>Completion Rate</Typography>
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ justifyContent: 'space-between', width: '100%' }}>
+              <Typography variant="caption" sx={{ color: '#166534', fontWeight: 600 }}>Completed Reviews</Typography>
               <Typography variant="caption" sx={{ color: '#15803D', fontWeight: 800 }}>
-                {totalReviews > 0 ? Math.round((completedReviews / totalReviews) * 100) : 100}%
+                {totalReviews > 0 ? Math.round((completedReviews / totalReviews) * 100) : 100}% Done
               </Typography>
-            </Stack>
-            <LinearProgress
-              variant="determinate"
-              value={totalReviews > 0 ? (completedReviews / totalReviews) * 100 : 0}
-              sx={{ height: 6, borderRadius: 3, bgcolor: '#BBF7D0', '& .MuiLinearProgress-bar': { bgcolor: '#16A34A' } }}
-            />
-          </Paper>
-        </Grid>
-
-        {/* Avg Turnaround Time */}
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: 2.8,
-              borderRadius: 4,
-              border: '1px solid #E9D5FF',
-              bgcolor: '#FAF5FF',
-              boxShadow: '0 4px 20px -2px rgba(168, 85, 247, 0.05)',
-              transition: 'all 0.25s ease-in-out',
-              '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 30px -10px rgba(168, 85, 247, 0.2)', borderColor: '#C084FC' },
-            }}
-          >
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: '#6B21A8', textTransform: 'uppercase', letterSpacing: 0.9, fontSize: '0.72rem' }}>
-                Avg Turnaround
-              </Typography>
-              <Avatar sx={{ bgcolor: '#F3E8FF', color: '#9333EA', width: 42, height: 42, borderRadius: 3 }}>
-                <SpeedIcon sx={{ fontSize: 22 }} />
-              </Avatar>
-            </Stack>
-
-            <Typography variant="h3" sx={{ fontWeight: 900, color: '#7E22CE', letterSpacing: -1.2, mb: 2 }}>
-              4.2 <span style={{ fontSize: '1.2rem', fontWeight: 700, color: '#A855F7' }}>Days</span>
-            </Typography>
-
-            <Divider sx={{ mb: 1.5, borderColor: '#E9D5FF' }} />
-
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.8 }}>
-              <Typography variant="caption" sx={{ color: '#6B21A8', fontWeight: 600 }}>Target: &le; 14 Days</Typography>
-              <Typography variant="caption" sx={{ color: '#7E22CE', fontWeight: 800 }}>Fast Track</Typography>
-            </Stack>
-            <LinearProgress
-              variant="determinate"
-              value={85}
-              sx={{ height: 6, borderRadius: 3, bgcolor: '#E9D5FF', '& .MuiLinearProgress-bar': { bgcolor: '#9333EA' } }}
-            />
-          </Paper>
-        </Grid>
-
-      </Grid>
-
-      {/* 3. Primary Graphs & Analytics */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        
-        {/* Main Review Activity Velocity Area Chart */}
-        <Grid size={{ xs: 12, lg: 8 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: 4.5,
-              border: '1px solid #E2E8F0',
-              bgcolor: '#FFFFFF',
-              boxShadow: '0 4px 20px -2px rgba(0,0,0,0.03)',
-            }}
-          >
-            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5} sx={{ mb: 3 }}>
-              <Box>
-                <Stack direction="row" spacing={1.2} alignItems="center">
-                  <TrendingUpIcon sx={{ color: '#4F46E5', fontSize: 26 }} />
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#0F172A', letterSpacing: -0.4 }}>
-                    Reviewer Activity & Completion Trends
-                  </Typography>
-                </Stack>
-                <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.4 }}>
-                  Monthly distribution of assignments received versus completed peer-review evaluations.
-                </Typography>
-              </Box>
-
-              <Stack direction="row" spacing={1}>
-                {['3M', '6M', '1Y'].map((tf) => (
-                  <Chip
-                    key={tf}
-                    label={tf}
-                    size="small"
-                    clickable
-                    onClick={() => setTimeframe(tf)}
-                    sx={{
-                      fontWeight: 800,
-                      fontSize: '0.75rem',
-                      px: 0.8,
-                      bgcolor: timeframe === tf ? '#0F172A' : '#F1F5F9',
-                      color: timeframe === tf ? '#FFFFFF' : '#64748B',
-                      borderRadius: 2,
-                      transition: 'all 0.2s',
-                    }}
-                  />
-                ))}
-              </Stack>
-            </Stack>
-
-            <Box sx={{ width: '100%', height: 320 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyReviewData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="assignedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="completedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="month" stroke="#94A3B8" fontSize={12} tickLine={false} />
-                  <YAxis stroke="#94A3B8" fontSize={12} tickLine={false} allowDecimals={false} />
-                  <RechartsTooltip content={<CustomChartTooltip />} />
-                  <Legend iconType="circle" wrapperStyle={{ paddingTop: 14, fontSize: '0.82rem', fontWeight: 700 }} />
-                  <Area
-                    type="monotone"
-                    dataKey="assigned"
-                    name="Assigned Manuscripts"
-                    stroke="#4F46E5"
-                    strokeWidth={3.5}
-                    fillOpacity={1}
-                    fill="url(#assignedGrad)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="completed"
-                    name="Completed Evaluations"
-                    stroke="#10B981"
-                    strokeWidth={3.5}
-                    fillOpacity={1}
-                    fill="url(#completedGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Recommendation Breakdown Donut */}
-        <Grid size={{ xs: 12, lg: 4 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: 4.5,
-              border: '1px solid #E2E8F0',
-              bgcolor: '#FFFFFF',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              boxShadow: '0 4px 20px -2px rgba(0,0,0,0.03)',
-            }}
-          >
-            <Box>
-              <Stack direction="row" spacing={1.2} alignItems="center">
-                <PieChartIcon sx={{ color: '#8B5CF6', fontSize: 26 }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#0F172A', letterSpacing: -0.4 }}>
-                  Decision Distribution
-                </Typography>
-              </Stack>
-              <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mt: 0.4 }}>
-                Breakdown of your editorial verdict recommendations.
-              </Typography>
-            </Box>
-
-            <Box sx={{ width: '100%', height: 210, my: 1, position: 'relative' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={recommendationDistribution}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={58}
-                    outerRadius={85}
-                    paddingAngle={5}
-                    dataKey="value"
-                  >
-                    {recommendationDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#fff" strokeWidth={2} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip content={<CustomChartTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </Box>
-
-            {/* Custom Legend Items */}
-            <Stack spacing={1}>
-              {recommendationDistribution.map((item, idx) => (
-                <Box
-                  key={idx}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    px: 2,
-                    py: 1.1,
-                    bgcolor: '#F8FAFC',
-                    borderRadius: 2.5,
-                    border: '1px solid #F1F5F9',
-                    transition: 'all 0.2s',
-                    '&:hover': { bgcolor: '#FFFFFF', borderColor: '#E2E8F0', transform: 'translateX(3px)' },
-                  }}
-                >
-                  <Stack direction="row" spacing={1.2} alignItems="center">
-                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color, boxShadow: `0 0 6px ${item.color}` }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#334155' }}>
-                      {item.name}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="caption" sx={{ fontWeight: 900, color: '#0F172A' }}>
-                    {item.value} paper{item.value !== 1 ? 's' : ''}
-                  </Typography>
-                </Box>
-              ))}
             </Stack>
           </Paper>
         </Grid>
 
       </Grid>
 
-      {/* 4. Secondary Analytics Row */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        
-        {/* Turnaround Days Line */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: 4.5,
-              border: '1px solid #E2E8F0',
-              bgcolor: '#FFFFFF',
-              boxShadow: '0 4px 20px -2px rgba(0,0,0,0.03)',
-            }}
-          >
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-              <Box>
-                <Stack direction="row" spacing={1.2} alignItems="center">
-                  <AccessTimeIcon sx={{ color: '#10B981', fontSize: 24 }} />
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#0F172A', fontSize: '1.05rem' }}>
-                    Turnaround Velocity Curve
-                  </Typography>
-                </Stack>
-                <Typography variant="caption" sx={{ color: '#64748B' }}>
-                  Average days elapsed from assignment to review submission
-                </Typography>
-              </Box>
-              <Chip label="Top 5% Speed" size="small" color="success" sx={{ fontWeight: 800, fontSize: '0.72rem', borderRadius: 2 }} />
-            </Stack>
-
-            <Box sx={{ width: '100%', height: 190 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={turnaroundMetrics} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#94A3B8" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} />
-                  <RechartsTooltip content={<CustomChartTooltip />} />
-                  <Line
-                    type="monotone"
-                    dataKey="days"
-                    name="Avg Days Taken"
-                    stroke="#10B981"
-                    strokeWidth={3.5}
-                    dot={{ r: 4, fill: '#10B981', stroke: '#fff', strokeWidth: 2 }}
-                    activeDot={{ r: 6 }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="target"
-                    name="Journal Target (14d)"
-                    stroke="#CBD5E1"
-                    strokeWidth={2}
-                    strokeDasharray="4 4"
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Reviewer Rigor & Consistency Score */}
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: 4.5,
-              border: '1px solid #E2E8F0',
-              bgcolor: '#FFFFFF',
-              boxShadow: '0 4px 20px -2px rgba(0,0,0,0.03)',
-            }}
-          >
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-              <Box>
-                <Stack direction="row" spacing={1.2} alignItems="center">
-                  <TimelineIcon sx={{ color: '#8B5CF6', fontSize: 24 }} />
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#0F172A', fontSize: '1.05rem' }}>
-                    Editorial Quality & Rigor Index
-                  </Typography>
-                </Stack>
-                <Typography variant="caption" sx={{ color: '#64748B' }}>
-                  Double-blind peer evaluation depth and constructive remark index
-                </Typography>
-              </Box>
-              <Chip label="Rating: 4.9 / 5.0" size="small" sx={{ fontWeight: 800, fontSize: '0.72rem', bgcolor: '#F3E8FF', color: '#7E22CE', borderRadius: 2 }} />
-            </Stack>
-
-            <Box sx={{ width: '100%', height: 190 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={[
-                    { name: 'Apr', score: 92 },
-                    { name: 'May', score: 94 },
-                    { name: 'Jun', score: 95 },
-                    { name: 'Jul', score: 97 },
-                    { name: 'Aug', score: 98 },
-                    { name: 'Sep', score: 99 },
-                  ]}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="rigorGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#94A3B8" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} domain={[80, 100]} />
-                  <RechartsTooltip content={<CustomChartTooltip />} />
-                  <Area
-                    type="monotone"
-                    dataKey="score"
-                    name="Quality Score"
-                    stroke="#8B5CF6"
-                    strokeWidth={3.5}
-                    fillOpacity={1}
-                    fill="url(#rigorGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </Box>
-          </Paper>
-        </Grid>
-
-      </Grid>
-
-      {/* 5. Assigned Manuscripts Review List */}
+      {/* 3. Assigned Manuscripts Review List */}
       <Paper
         elevation={0}
         sx={{
@@ -932,7 +768,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
             />
 
             {/* Filter Buttons */}
-            <Stack direction="row" spacing={0.8}>
+            <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap">
               {[
                 { label: 'All', val: 'ALL' },
                 { label: 'Invitations', val: 'invitations' },
@@ -1068,25 +904,97 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                     </Box>
 
                     {/* Action CTA Buttons */}
-                    <Stack direction={{ xs: 'row', md: 'column' }} spacing={1.2} sx={{ shrink: 0, width: { xs: '100%', md: 220 } }}>
-                      <Button
-                        variant="contained"
-                        size="medium"
-                        fullWidth
-                        startIcon={<RateReviewIcon />}
-                        onClick={() => handleOpenReviewModal(rev)}
-                        sx={{
-                          bgcolor: '#0F172A',
-                          '&:hover': { bgcolor: '#1E293B' },
-                          borderRadius: 2.5,
-                          fontWeight: 800,
-                          textTransform: 'none',
-                          fontSize: '0.82rem',
-                          py: 1,
-                        }}
-                      >
-                        {isCompleted ? 'View / Edit Review' : 'Evaluate Manuscript'}
-                      </Button>
+                    <Stack direction={{ xs: 'column', md: 'column' }} spacing={1.2} useFlexGap sx={{ flexShrink: 0, width: { xs: '100%', md: 230 } }}>
+                      {rev.status === 'assigned' ? (
+                        <>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            fullWidth
+                            startIcon={<CheckCircleIcon />}
+                            onClick={() => handleAcceptInvitation(rev)}
+                            sx={{
+                              bgcolor: '#059669',
+                              '&:hover': { bgcolor: '#047857' },
+                              borderRadius: 2.5,
+                              fontWeight: 800,
+                              textTransform: 'none',
+                              fontSize: '0.82rem',
+                              py: 1,
+                            }}
+                          >
+                            Accept Review
+                          </Button>
+                          <Button
+                            variant="outlined"
+                            size="medium"
+                            fullWidth
+                            startIcon={<CloseIcon />}
+                            onClick={() => handleDeclineInvitation(rev)}
+                            sx={{
+                              borderColor: '#FCA5A5',
+                              color: '#DC2626',
+                              borderRadius: 2.5,
+                              fontWeight: 700,
+                              textTransform: 'none',
+                              fontSize: '0.82rem',
+                              py: 0.8,
+                              '&:hover': { bgcolor: '#FEF2F2', borderColor: '#EF4444' },
+                            }}
+                          >
+                            Decline Review
+                          </Button>
+                        </>
+                      ) : rev.status === 'declined' ? (
+                        <Chip
+                          label="Declined by You"
+                          color="error"
+                          variant="outlined"
+                          sx={{ fontWeight: 800, fontSize: '0.75rem', py: 2 }}
+                        />
+                      ) : (
+                        <>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            fullWidth
+                            startIcon={<ArticleIcon />}
+                            onClick={() => setActiveDocxReview(rev)}
+                            sx={{
+                              bgcolor: '#0F172A',
+                              '&:hover': { bgcolor: '#1E293B' },
+                              borderRadius: 2.5,
+                              fontWeight: 800,
+                              textTransform: 'none',
+                              fontSize: '0.82rem',
+                              py: 1,
+                            }}
+                          >
+                            Evaluate Manuscript
+                          </Button>
+
+                          <Button
+                            variant="outlined"
+                            size="medium"
+                            fullWidth
+                            startIcon={<RateReviewIcon sx={{ color: '#185ABD' }} />}
+                            onClick={() => handleOpenReviewModal(rev)}
+                            sx={{
+                              borderColor: '#BFDBFE',
+                              color: '#1E40AF',
+                              bgcolor: '#EFF6FF',
+                              borderRadius: 2.5,
+                              fontWeight: 800,
+                              textTransform: 'none',
+                              fontSize: '0.82rem',
+                              py: 0.9,
+                              '&:hover': { bgcolor: '#DBEAFE', borderColor: '#93C5FD' },
+                            }}
+                          >
+                            {isCompleted ? 'View / Edit Review' : 'Reviewers Comments'}
+                          </Button>
+                        </>
+                      )}
 
                       <Button
                         variant="outlined"
@@ -1099,6 +1007,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                           title: rev.article_title,
                           id: rev.article_id,
                           latex: rev.latex_source || '',
+                          review: rev,
                         })}
                         sx={{
                           borderColor: '#CBD5E1',
@@ -1112,32 +1021,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                           '&:hover': { bgcolor: '#F1F5F9', borderColor: '#94A3B8' },
                         }}
                       >
-                        Read Blind PDF
-                      </Button>
-
-                      <Button
-                        variant="outlined"
-                        size="medium"
-                        fullWidth
-                        startIcon={<FunctionsIcon sx={{ color: '#059669' }} />}
-                        onClick={() => setActiveLatexArticle({
-                          id: rev.article_id,
-                          title: rev.article_title,
-                          latex: rev.latex_source || '',
-                        })}
-                        sx={{
-                          borderColor: '#A7F3D0',
-                          color: '#065F46',
-                          bgcolor: '#ECFDF5',
-                          borderRadius: 2.5,
-                          fontWeight: 700,
-                          textTransform: 'none',
-                          fontSize: '0.82rem',
-                          py: 0.9,
-                          '&:hover': { bgcolor: '#D1FAE5', borderColor: '#6EE7B7' },
-                        }}
-                      >
-                        LaTeX / Equations
+                        Read PDF
                       </Button>
                     </Stack>
                   </Stack>
@@ -1154,7 +1038,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                         </Typography>
                       </Stack>
                       <Typography variant="body2" sx={{ color: '#334155', fontStyle: 'italic', fontSize: '0.82rem', lineHeight: 1.55 }}>
-                        "{rev.review_comments}"
+                        "{htmlToPlainText(rev.review_comments)}"
                       </Typography>
                       {rev.confidential_comments && (
                         <Box sx={{ mt: 1.2, pt: 1.2, borderTop: '1px dashed #E2E8F0' }}>
@@ -1172,66 +1056,537 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
         )}
       </Paper>
 
-      {/* 6. Document Viewer Modal */}
+      {/* 6. Document Viewer & Word Editor Modal Suite */}
       <Dialog
         open={!!viewingDoc}
         onClose={() => setViewingDoc(null)}
-        maxWidth="lg"
+        maxWidth={false}
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 4,
-            height: '90vh',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 3.5,
+              width: '96vw',
+              maxWidth: '96vw',
+              height: '95vh',
+              maxHeight: '95vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              bgcolor: '#F8FAFC',
+            },
           },
         }}
       >
         {viewingDoc && (
           <>
-            <Box sx={{ p: 2.5, bgcolor: '#0F172A', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Box>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                  <Chip
-                    icon={<ShieldIcon sx={{ fontSize: '13px !important', color: '#FBBF24 !important' }} />}
-                    label="Double-Blind Mask Active"
-                    size="small"
-                    sx={{ bgcolor: 'rgba(251, 191, 36, 0.15)', color: '#FBBF24', fontWeight: 800, fontSize: '0.7rem', height: 22 }}
-                  />
-                  <Typography variant="caption" sx={{ color: '#94A3B8', fontFamily: 'monospace' }}>
-                    Manuscript ID #{viewingDoc.id}
+            {/* Top Bar - Header with Word / PDF Mode Switcher */}
+            <Box
+              sx={{
+                p: { xs: 1, sm: 2 },
+                bgcolor: docViewerMode === 'word' ? '#185ABD' : '#0F172A',
+                color: '#FFFFFF',
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                justifyContent: { sm: 'space-between' },
+                alignItems: { sm: 'center' },
+                gap: 1,
+                transition: 'background-color 0.25s ease',
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, minWidth: 0, width: '100%' }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    bgcolor: '#FFFFFF',
+                    borderRadius: 1.5,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 900,
+                    color: docViewerMode === 'word' ? '#185ABD' : '#DC2626',
+                    fontSize: 16,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                  }}
+                >
+                  {docViewerMode === 'word' ? 'W' : <PdfIcon sx={{ fontSize: 20 }} />}
+                </Box>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ mb: 0.3 }}>
+                    <Chip
+                      icon={<ShieldIcon sx={{ fontSize: '13px !important', color: '#FBBF24 !important' }} />}
+                      label="Double-Blind Mask Active"
+                      size="small"
+                      sx={{ bgcolor: 'rgba(251, 191, 36, 0.15)', color: '#FBBF24', fontWeight: 800, fontSize: '0.68rem', height: 20 }}
+                    />
+                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'monospace' }}>
+                      Manuscript #{viewingDoc.id}
+                    </Typography>
+                  </Stack>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontWeight: 800,
+                      color: '#FFFFFF',
+                      maxWidth: 550,
+                      width: '100%',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      fontSize: '0.95rem',
+                    }}
+                  >
+                    {viewingDoc.title}
                   </Typography>
-                </Stack>
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#FFFFFF', maxWidth: 650, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {viewingDoc.title}
-                </Typography>
+                </Box>
               </Box>
 
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Button
-                  size="small"
-                  variant="outlined"
-                  href={viewingDoc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  startIcon={<OpenInNewIcon fontSize="small" />}
-                  sx={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+              {/* Center / Mode Switcher Buttons */}
+              <Stack direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ justifyContent: { xs: 'flex-start', sm: 'center' }, width: '100%' }}>
+                <Box sx={{ bgcolor: 'rgba(0,0,0,0.25)', p: 0.5, borderRadius: 2.5, display: 'flex', gap: 0.5 }}>
+                  <Button
+                    size="small"
+                    onClick={() => setDocViewerMode('pdf')}
+                    startIcon={<PdfIcon sx={{ fontSize: 16 }} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      borderRadius: 2,
+                      px: 1.6,
+                      py: 0.5,
+                      bgcolor: docViewerMode === 'pdf' ? '#FFFFFF' : 'transparent',
+                      color: docViewerMode === 'pdf' ? '#0F172A' : '#94A3B8',
+                      '&:hover': { bgcolor: docViewerMode === 'pdf' ? '#FFFFFF' : 'rgba(255,255,255,0.1)' },
+                    }}
+                  >
+                    PDF View
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() => setDocViewerMode('word')}
+                    startIcon={<ArticleIcon sx={{ fontSize: 16 }} />}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      borderRadius: 2,
+                      px: 1.6,
+                      py: 0.5,
+                    bgcolor: docViewerMode === 'word' ? '#FFFFFF' : 'transparent',
+                    color: docViewerMode === 'word' ? '#185ABD' : '#94A3B8',
+                    '&:hover': { bgcolor: docViewerMode === 'word' ? '#FFFFFF' : 'rgba(255,255,255,0.1)' },
+                  }}
                 >
-                  Open in New Tab
+                  <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Word Document Editor </Box>.docx
                 </Button>
+                </Box>
+
                 <IconButton onClick={() => setViewingDoc(null)} sx={{ color: '#94A3B8', '&:hover': { color: '#FFFFFF' } }}>
                   <CloseIcon />
                 </IconButton>
               </Stack>
             </Box>
 
-            <Box sx={{ flex: 1, bgcolor: '#0F172A', position: 'relative' }}>
-              <iframe
-                src={viewingDoc.streamUrl || viewingDoc.url}
-                title="Double-Blind Manuscript Viewer"
-                style={{ width: '100%', height: '100%', border: 0, backgroundColor: '#FFFFFF' }}
-              />
+            {/* Word Editor Ribbon Toolbar (Visible in Word Mode) */}
+            {docViewerMode === 'word' && (
+              <Box
+                onMouseDown={() => saveEditorSelection(docxEditorRef.current, docSelectionRangeRef)}
+                sx={{
+                  bgcolor: '#F8FAFC',
+                  borderBottom: '1px solid #CBD5E1',
+                  px: 2,
+                  py: 0.8,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 1,
+                }}
+              >
+                {/* Highlighter & Comment Tool (Read-Only Manuscript) */}
+                <Stack direction="row" spacing={0.5} alignItems="center" sx={{ bgcolor: '#fff', p: '4px 10px', borderRadius: 1.5, border: '1px solid #CBD5E1' }}>
+                  <HighlightIcon sx={{ fontSize: 16, color: '#475569' }} />
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#475569', mr: 0.5, fontSize: '0.75rem' }}>
+                    Select text &amp; Highlight to Comment:
+                  </Typography>
+                  {[
+                    { color: '#FEF08A', label: 'Yellow' },
+                    { color: '#BBF7D0', label: 'Green' },
+                    { color: '#BAE6FD', label: 'Cyan' },
+                    { color: '#FBCFE8', label: 'Pink' },
+                  ].map((h) => (
+                    <Tooltip key={h.color} title={`Highlight (${h.label}) & Add Comment`}>
+                      <Box
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handleDocHighlight(h.color)}
+                        sx={{
+                          width: 18,
+                          height: 18,
+                          bgcolor: h.color,
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          border: docHighlightColor === h.color ? '2px solid #0F172A' : '1px solid #CBD5E1',
+                          '&:hover': { transform: 'scale(1.2)' },
+                        }}
+                      />
+                    </Tooltip>
+                  ))}
+                </Stack>
+
+                <Chip
+                  label={`${docComments.length} Comment${docComments.length === 1 ? '' : 's'}`}
+                  size="small"
+                  sx={{ bgcolor: '#FEF3C7', color: '#92400E', fontWeight: 700, fontSize: '0.72rem' }}
+                />
+
+                <Box sx={{ ml: 'auto', display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<DownloadIcon sx={{ fontSize: 16 }} />}
+                    onClick={handleExportDocxFromViewer}
+                    sx={{
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      borderColor: '#CBD5E1',
+                      color: '#1E40AF',
+                      borderRadius: 1.5,
+                    }}
+                  >
+                    Export Word
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<SaveIcon sx={{ fontSize: 16 }} />}
+                    onClick={handleSaveDocxCommentsFromViewer}
+                    disabled={isSavingDocComments}
+                    sx={{
+                      bgcolor: '#185ABD',
+                      '&:hover': { bgcolor: '#114694' },
+                      textTransform: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      borderRadius: 1.5,
+                      px: 2,
+                    }}
+                  >
+                    {isSavingDocComments ? 'Saving...' : 'Save Annotations'}
+                  </Button>
+                </Box>
+              </Box>
+            )}
+
+            {/* Main Content Area: PDF Viewer AND Word Document Paper Canvas.
+                Both stay mounted so switching views never discards annotations. */}
+            <Box sx={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <Box
+                sx={{
+                  flex: 1,
+                  height: '100%',
+                  minHeight: 0,
+                  bgcolor: '#0F172A',
+                  position: 'relative',
+                  display: docViewerMode === 'pdf' ? 'block' : 'none',
+                }}
+              >
+                <iframe
+                  src={pdfFrameSrc || viewingDoc.streamUrl || viewingDoc.url}
+                  title="Double-Blind Manuscript Viewer"
+                  style={{ width: '100%', height: '100%', border: 0, backgroundColor: '#FFFFFF' }}
+                />
+                {/* Floating Action Hint / Switcher to Word Editor */}
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    bottom: 18,
+                    right: 24,
+                    zIndex: 10,
+                    display: 'flex',
+                    gap: 1.5,
+                  }}
+                >
+                  <Button
+                    variant="contained"
+                    startIcon={<ArticleIcon />}
+                    onClick={() => setDocViewerMode('word')}
+                    sx={{
+                      bgcolor: '#185ABD',
+                      '&:hover': { bgcolor: '#114694' },
+                      color: '#FFFFFF',
+                      fontWeight: 800,
+                      textTransform: 'none',
+                      borderRadius: 3,
+                      boxShadow: '0 8px 20px rgba(24, 90, 189, 0.4)',
+                      px: 2.5,
+                      py: 0.8,
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    Annotate in Editor
+                  </Button>
+                </Box>
+              </Box>
+
+              {/* Word Document Paper View */}
+              <Box
+                sx={{
+                  flex: 1,
+                  overflowY: 'auto',
+                  p: { xs: 2, sm: 4 },
+                  display: docViewerMode === 'word' ? 'flex' : 'none',
+                  justifyContent: 'center',
+                  bgcolor: '#E2E8F0',
+                }}
+              >
+                <Paper
+                  elevation={4}
+                  sx={{
+                    width: '100%',
+                    maxWidth: 820,
+                    minHeight: '950px',
+                    bgcolor: '#FFFFFF',
+                    p: { xs: 4, sm: 6 },
+                    borderRadius: 1,
+                    border: '1px solid #CBD5E1',
+                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)',
+                    cursor: 'text',
+                  }}
+                  onClick={() => {
+                    if (docxEditorRef.current) docxEditorRef.current.focus();
+                  }}
+                >
+                  <div
+                    ref={docxEditorRef}
+                    contentEditable={false}
+                    onClick={(e) => {
+                      const markEl = e.target.closest('mark[data-comment-id]');
+                      if (markEl) {
+                        const cid = markEl.getAttribute('data-comment-id');
+                        setActiveCommentId(cid);
+                        const existing = docComments.find((c) => c.id === cid);
+                        setCommentDraft(existing ? existing.comment : '');
+                      }
+                    }}
+                    style={{
+                      outline: 'none',
+                      minHeight: '850px',
+                      fontFamily: 'Calibri, Arial, sans-serif',
+                      fontSize: '11pt',
+                      lineHeight: 1.6,
+                      color: '#1E293B',
+                      userSelect: 'text',
+                    }}
+                  />
+                  {isLoadingDocContent && (
+                    <Typography variant="caption" sx={{ display: 'block', mt: 2, color: '#64748B' }}>
+                      Loading manuscript content…
+                    </Typography>
+                  )}
+                </Paper>
+
+                {/* Word-style Comments Sidebar */}
+                <Paper
+                  elevation={0}
+                  sx={{
+                    width: { xs: '100%', md: 320 },
+                    flexShrink: 0,
+                    bgcolor: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    borderRadius: 2,
+                    p: 2,
+                    alignSelf: 'flex-start',
+                    position: { md: 'sticky' },
+                    top: 16,
+                    maxHeight: '75vh',
+                    overflowY: 'auto',
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0F172A', mb: 1.5 }}>
+                    Review Comments ({docComments.length})
+                  </Typography>
+                  {docComments.length === 0 ? (
+                    <Typography variant="caption" sx={{ color: '#64748B', display: 'block', lineHeight: 1.5 }}>
+                      Select any text in the manuscript and click a Highlight color above to attach a comment at that exact position.
+                    </Typography>
+                  ) : (
+                    <Stack spacing={1.5}>
+                      {docComments.map((c) => {
+                        const isActive = activeCommentId === c.id;
+                        return (
+                          <Box
+                            key={c.id}
+                            onClick={() => {
+                              setActiveCommentId(c.id);
+                              setCommentDraft(c.comment);
+                              const el = docxEditorRef.current?.querySelector(`mark[data-comment-id="${c.id}"]`);
+                              el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }}
+                            sx={{
+                              p: 1.5,
+                              borderRadius: 2,
+                              border: isActive ? '2px solid #2563EB' : '1px solid #E2E8F0',
+                              bgcolor: isActive ? '#EFF6FF' : '#F8FAFC',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                display: 'block',
+                                fontStyle: 'italic',
+                                color: '#334155',
+                                bgcolor: c.color,
+                                px: 1,
+                                py: 0.5,
+                                borderRadius: 1,
+                                mb: 1,
+                                borderLeft: '3px solid #D97706',
+                              }}
+                            >
+                              "{c.quote.length > 90 ? `${c.quote.slice(0, 90)}…` : c.quote}"
+                            </Typography>
+                            {isActive ? (
+                              <Stack spacing={1}>
+                                <TextField
+                                  size="small"
+                                  multiline
+                                  minRows={2}
+                                  fullWidth
+                                  placeholder="Write your comment for this highlight..."
+                                  value={commentDraft}
+                                  onChange={(e) => setCommentDraft(e.target.value)}
+                                  onClick={(e) => e.stopPropagation()}
+                                  sx={{ bgcolor: '#FFFFFF' }}
+                                />
+                                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                  <Button
+                                    size="small"
+                                    color="error"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const el = docxEditorRef.current?.querySelector(`mark[data-comment-id="${c.id}"]`);
+                                      if (el) {
+                                        const parent = el.parentNode;
+                                        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+                                        parent.removeChild(el);
+                                      }
+                                      setDocComments((prev) => prev.filter((item) => item.id !== c.id));
+                                      setActiveCommentId(null);
+                                    }}
+                                  >
+                                    Delete
+                                  </Button>
+                                  <Button
+                                    size="small"
+                                    variant="contained"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const markEl = docxEditorRef.current?.querySelector(`mark[data-comment-id="${c.id}"]`);
+                                      if (markEl) {
+                                        markEl.setAttribute('data-comment', commentDraft);
+                                        markEl.setAttribute('title', commentDraft);
+                                      }
+                                      setDocComments((prev) =>
+                                        prev.map((item) => (item.id === c.id ? { ...item, comment: commentDraft } : item))
+                                      );
+                                      setActiveCommentId(null);
+                                      toast.success('Comment attached! Click "Save Annotations" to store in DB.');
+                                    }}
+                                  >
+                                    Save
+                                  </Button>
+                                </Stack>
+                              </Stack>
+                            ) : (
+                              <Typography variant="body2" sx={{ fontSize: '0.8rem', color: c.comment ? '#0F172A' : '#94A3B8' }}>
+                                {c.comment || 'Click to add comment...'}
+                              </Typography>
+                            )}
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  )}
+                </Paper>
+              </Box>
+            </Box>
+
+            {/* Footer Bar */}
+            <Box
+              sx={{
+                bgcolor: '#FFFFFF',
+                borderTop: '1px solid #E2E8F0',
+                px: { xs: 1.5, sm: 3 },
+                py: 1.2,
+                display: 'flex',
+                flexWrap: 'wrap',
+                rowGap: 1,
+                justifyContent: { xs: 'center', sm: 'space-between' },
+                alignItems: 'center',
+              }}
+            >
+              <Stack direction="row" spacing={0.5} alignItems="center" useFlexGap flexWrap="wrap" sx={{ justifyContent: 'center' }}>
+                <Chip
+                  label={docViewerMode === 'word' ? 'Word (.docx) Formatting Active' : 'Double-Blind PDF Mask'}
+                  size="small"
+                  sx={{
+                    bgcolor: docViewerMode === 'word' ? '#EFF6FF' : '#FEF2F2',
+                    color: docViewerMode === 'word' ? '#1D4ED8' : '#DC2626',
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                  }}
+                />
+                <Typography variant="caption" sx={{ color: '#64748B' }}>
+                  {docViewerMode === 'word'
+                    ? 'Notes, formatting, and highlights synchronize with your review form.'
+                    : 'Viewing anonymous author manuscript. Switch to Word Document Editor to annotate.'}
+                </Typography>
+              </Stack>
+
+              <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" sx={{ justifyContent: 'center' }}>
+                <Button onClick={() => setViewingDoc(null)} sx={{ color: '#64748B', fontWeight: 700, textTransform: 'none', fontSize: '0.82rem' }}>
+                  Close
+                </Button>
+                {docViewerMode === 'pdf' ? (
+                  <Button
+                    variant="contained"
+                    startIcon={<ArticleIcon />}
+                    onClick={() => setDocViewerMode('word')}
+                    sx={{
+                      bgcolor: '#185ABD',
+                      '&:hover': { bgcolor: '#114694' },
+                      fontWeight: 800,
+                      textTransform: 'none',
+                      borderRadius: 2,
+                      px: 2.5,
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    Switch to Editor
+                  </Button>
+                ) : (
+                  <Button
+                    variant="contained"
+                    startIcon={<SaveIcon />}
+                    onClick={handleSaveDocxCommentsFromViewer}
+                    disabled={isSavingDocComments}
+                    sx={{
+                      bgcolor: '#185ABD',
+                      '&:hover': { bgcolor: '#114694' },
+                      fontWeight: 800,
+                      textTransform: 'none',
+                      borderRadius: 2,
+                      px: 2.5,
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    Save & Finish
+                  </Button>
+                )}
+              </Stack>
             </Box>
           </>
         )}
@@ -1318,13 +1673,13 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                   
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: { sm: 'space-between' }, alignItems: { sm: 'center' }, gap: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B' }}>Originality & Novelty:</Typography>
                         <Select
                           size="small"
                           value={formData.score_originality}
                           onChange={(e) => setFormData({ ...formData, score_originality: parseInt(e.target.value) })}
-                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700 }}
+                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
                         >
                           <MenuItem value={5}>5 - Outstanding</MenuItem>
                           <MenuItem value={4}>4 - Good</MenuItem>
@@ -1336,13 +1691,13 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: { sm: 'space-between' }, alignItems: { sm: 'center' }, gap: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B' }}>Theoretical Rigor:</Typography>
                         <Select
                           size="small"
                           value={formData.score_methodology}
                           onChange={(e) => setFormData({ ...formData, score_methodology: parseInt(e.target.value) })}
-                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700 }}
+                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
                         >
                           <MenuItem value={5}>5 - Rigorous</MenuItem>
                           <MenuItem value={4}>4 - Competent</MenuItem>
@@ -1354,13 +1709,13 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: { sm: 'space-between' }, alignItems: { sm: 'center' }, gap: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B' }}>Literature & Citations:</Typography>
                         <Select
                           size="small"
                           value={formData.score_literature}
                           onChange={(e) => setFormData({ ...formData, score_literature: parseInt(e.target.value) })}
-                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700 }}
+                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
                         >
                           <MenuItem value={5}>5 - Comprehensive</MenuItem>
                           <MenuItem value={4}>4 - Adequate</MenuItem>
@@ -1372,13 +1727,13 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Paper elevation={0} sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: 2.5, border: '1px solid #E2E8F0', display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: { sm: 'space-between' }, alignItems: { sm: 'center' }, gap: 1 }}>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B' }}>Argument Clarity:</Typography>
                         <Select
                           size="small"
                           value={formData.score_clarity}
                           onChange={(e) => setFormData({ ...formData, score_clarity: parseInt(e.target.value) })}
-                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700 }}
+                          sx={{ bgcolor: '#FFFFFF', borderRadius: 2, height: 32, fontSize: '0.8rem', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
                         >
                           <MenuItem value={5}>5 - Lucid & Clear</MenuItem>
                           <MenuItem value={4}>4 - Well Written</MenuItem>
@@ -1439,7 +1794,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
               </Stack>
             </DialogContent>
 
-            <DialogActions sx={{ px: 3, py: 2, justifyContent: 'space-between' }}>
+            <DialogActions sx={{ px: { xs: 1.5, sm: 3 }, py: 2, flexDirection: { xs: 'column-reverse', sm: 'row' }, gap: { xs: 1.5, sm: 0 }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' } }}>
               <Button
                 onClick={() => setActiveReviewModal(null)}
                 sx={{ color: '#64748B', fontWeight: 700, textTransform: 'none' }}
@@ -1447,7 +1802,7 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
                 Cancel
               </Button>
 
-              <Stack direction="row" spacing={1.5}>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                 <Button
                   variant="outlined"
                   startIcon={<SaveIcon />}
@@ -1490,6 +1845,28 @@ const ReviewerDashboard = ({ activeFilter = 'ALL', activeTab = 'overview' }) => 
         readOnly={false}
         onSaved={() => {
           fetchReviews();
+        }}
+      />
+
+      {/* 9. MS Word (.docx) Editor Modal */}
+      <DocxEditorModal
+        isOpen={!!activeDocxReview}
+        onClose={() => setActiveDocxReview(null)}
+        review={activeDocxReview}
+        onSaved={async (updatedHtml) => {
+          if (!activeDocxReview) return;
+          try {
+            await apiFetch(`/reviews?id=${activeDocxReview.review_id}`, {
+              method: 'PUT',
+              body: {
+                review_comments: updatedHtml,
+              },
+            });
+            await fetchReviews();
+          } catch (err) {
+            console.error('Failed to sync Word comments:', err);
+            throw err;
+          }
         }}
       />
 

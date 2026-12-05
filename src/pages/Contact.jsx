@@ -18,7 +18,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <strong className="uppercase tracking-widest block mb-1 opacity-60 text-xs">Publisher</strong> 
-                  <span className="text-lg">Md Arif Uddin Mondal</span>
+                  <span className="text-lg">Prof. (Dr.) Chandrava Chakravarty</span>
                   <p className="text-sm opacity-80 mt-1">Assistant Professor, Department of Basic science and Humanities,<br/>Swami Vivekanand institute of Science and Technology</p>
                 </div>
               </div>
@@ -37,7 +37,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <strong className="uppercase tracking-widest block mb-1 opacity-60 text-xs">Phone</strong> 
-                  <span className="text-lg">7980206261</span>
+                  <span className="text-lg">8777052318 & 9831953239</span>
                 </div>
               </div>
               <div className="flex items-start">

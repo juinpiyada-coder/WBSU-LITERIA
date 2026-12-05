@@ -17,7 +17,7 @@ const Ethics = () => {
               Publication Ethics & Malpractice Statement
             </h1>
             <p className="text-sm sm:text-base text-[#5A5043] leading-relaxed">
-              <em>The Literary Scientist</em> strictly follows the Core Practices and Guidelines formulated by the Committee on Publication Ethics (COPE) to maintain ethical publication standards.
+              <em>LITERARIA</em> strictly follows the Core Practices and Guidelines formulated by the Committee on Publication Ethics (COPE) to maintain ethical publication standards.
             </p>
           </div>
 

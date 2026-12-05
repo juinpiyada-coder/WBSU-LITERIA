@@ -21,113 +21,124 @@ import {
 const defaultIssueArticles = [
   {
     id: 1,
-    title: "Bridging Cinematic Narratives and Literary Depths: Fusions in Contemporary Mythological Novels Concerning Amish Tripathi’s Ram Chandra Series",
-    author: "Garima Singh",
-    category: "MYTHOLOGICAL FICTION & CINEMA",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 26-30",
-    doi: "10.5281/zenodo.1082326",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_26.pdf",
-    abstract: "This paper examines the gripping cinematic structure of the Ram Chandra Series by Amish Tripathi and explores the building of gradually diversified and multi-dimensional narratives in contemporary mythical novels."
+    title: "Engineered Outrage: Youth, Media and the Ritual of Violence in Adolescence.",
+    author: "Bikiran Dhar",
+    category: "MEDIA & CULTURAL STUDIES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT01",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0130012026.pdf",
+    abstract: "An examination of youth, media, and the ritual of violence in adolescence."
   },
   {
     id: 2,
-    title: "Retelling the Past: Cinematic Narratives of Oppression and Resistance in Bolivia and Bengal",
-    author: "Ahana Bhandari",
-    category: "COMPARATIVE CULTURAL STUDIES",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 31-36",
-    doi: "10.5281/zenodo.1082327",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_27.pdf",
-    abstract: "Politics forms the backbone of the cinematic visions of Jorge Sanjines and Mrinal Sen, filmmakers from twentieth-century Bolivia and Bengal respectively."
+    title: "Brihannala as a non-binary form of Arjun in Mahabharata: the history and politics behind the myth.",
+    author: "Prarthana Roy",
+    category: "GENDER & MYTHOLOGY",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT02",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0230012026.pdf",
+    abstract: "Exploring Brihannala as a non-binary form of Arjun in the Mahabharata and the history and politics behind the myth."
   },
   {
     id: 3,
-    title: "What Did She Know About Transformation That We Don’t?",
-    author: "Lina Mandal",
-    category: "LITERARY THEORY & CRITICISM",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 37-41",
-    doi: "10.5281/zenodo.1082328",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_28.pdf",
-    abstract: "An old woman lingers in Sir Bertilak’s castle, silent and unnoticed. Only at the end of Sir Gawain and the Green Knight is her name revealed—Morgan le Fay."
+    title: "Exiled in the Homeland: Migration, Refuge, and Diasporic Longings in the Fiction of Bibhutibhushan Bandyopadhyay.",
+    author: "Anusua Roy",
+    category: "MIGRATION & DIASPORA",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT03",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0330012026.pdf",
+    abstract: "Investigating migration, refuge, and diasporic longings in the fiction of Bibhutibhushan Bandyopadhyay."
   },
   {
     id: 4,
-    title: "Laapataa Ladies: A Cinematic Satire on Gendered Invisibility and Rural Agency",
-    author: "Satyam Kumar",
-    category: "GENDER STUDIES & FILM",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 42-47",
-    doi: "10.5281/zenodo.1082330",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_30.pdf",
-    abstract: "Kiran Rao’s Laapataa Ladies (2023) is a poignant and satirical exploration of women’s invisibility within the patriarchal fabric of rural India."
+    title: "Fragmented Selves: Psychic and Embodied Disability in Erna Brodber’s Myal.",
+    author: "Divyarati Ghosh",
+    category: "DISABILITY & POSTCOLONIAL STUDIES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT04",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0430012026-1.pdf",
+    abstract: "A study of psychic and embodied disability in Erna Brodber's Myal."
   },
   {
     id: 5,
-    title: "Patachitra Tradition and Artist Kalam Pauta: A Theoretical Perspective on Art and Literature",
-    author: "Dr. Rakesh Kaibartya",
-    category: "ART, FOLK TRADITION & LITERATURE",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 48-54",
-    doi: "10.5281/zenodo.1082331",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_31.pdf",
-    abstract: "Explores the traditional Patachitra artistic motifs and their theoretical resonance in contemporary literary narratives."
+    title: "Providing Refuge, Reclaiming Memory: Spatial Practices and Sensory Remains in Naktala’s Refugee Settlement.",
+    author: "Mohona Chatterjee",
+    category: "MEMORY & REFUGEE STUDIES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT05",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0530012026.pdf",
+    abstract: "Exploring spatial practices and sensory remains in Naktala's refugee settlement."
   },
   {
     id: 6,
-    title: "Beyond the Characters: Nature Shapes the Story in “Ullozhukku”",
-    author: "Dona Joseph",
-    category: "ECO-CRITICISM & NARRATIVE",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 55-60",
-    doi: "10.5281/zenodo.1082332",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_32.pdf",
-    abstract: "Ullozhukku is a 2024 Malayalam drama film exploring female agency and ecological symbolism amid Kerala floods."
+    title: "Narrative Transformation: Exploring The Cultural Impact Of Novel-To-Film Adaptations Of Select 21st Century Film Adaptations.",
+    author: "Ambarish Upadhyay",
+    category: "ADAPTATION & FILM STUDIES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT06",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0630012026.pdf",
+    abstract: "Exploring the cultural impact of novel-to-film adaptations in select 21st-century cinema."
   },
   {
     id: 7,
-    title: "How Ideology Shapes Consumption: The Case of Oil Palm Industry and Red Meat Production",
-    author: "Souvik Karmakar",
-    category: "ENVIRONMENTAL SCIENCES & POLICY",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 61-68",
-    doi: "10.5281/zenodo.1082333",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_.33.pdf",
-    abstract: "An examination of ideological apparatuses directing agro-industrial consumption paradigms and ecological fallout."
+    title: "Defining the affective implications in Lonely Castle in the Mirror and Dinner at the Homesick Restaurant: A Study of Affects through the lens of Silvan Tomkins.",
+    author: "Suchetana Saha",
+    category: "AFFECT THEORY & LITERATURE",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT07",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0730012026.pdf",
+    abstract: "A study of affects in Lonely Castle in the Mirror and Dinner at the Homesick Restaurant through the lens of Silvan Tomkins."
   },
   {
     id: 8,
-    title: "From ‘Little Maiden’ to ‘The Witch’: Exploring the Themes of Vampirism, Witchcraft and the Female Wanderer Through a Biographical Reading of Mary Coleridge’s “The Witch”",
-    author: "Shibangi Ghose",
-    category: "GOTHIC LITERATURE & GENDER",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 69-75",
-    doi: "10.5281/zenodo.1082334",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_34.pdf",
-    abstract: "Investigating gothic tropes, nocturnal anxiety, and female rebellion in Victorian poetry."
+    title: "An Indofuturist Turn of Population Genetics and the Re-making of Feminist Fictions in the Speculative Space of ‘Terminal City’, ‘Ascension’ and ‘The Savior Who Wasn’t’ in Soham Guha’s Fractal Dreams that Unmake.",
+    author: "Tania Dhara and Simon Biswas",
+    category: "SPECULATIVE FICTION & FEMINISM",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT08",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0830012026.pdf",
+    abstract: "An Indofuturist examination of population genetics and feminist fictions in Soham Guha's Fractal Dreams that Unmake."
   },
   {
     id: 9,
-    title: "The Word as Weapon: Language, Power, and Black Male Representation in Morrison’s Narratives",
-    author: "Sakshi Virmani",
-    category: "AFRICAN AMERICAN LITERATURE",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 76-82",
-    doi: "10.5281/zenodo.1082337",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_37.pdf",
-    abstract: "Analyzing the linguistic power structures and racialized masculine identities in Toni Morrison's seminal texts."
+    title: "Eco-Poetics of a Journey: Nature as Psyche and Seasonal Guide in Richard C. Bower’s Pleasures in the Pathless Woods.",
+    author: "Suman Adak",
+    category: "ECO-POETICS & ENVIRONMENTAL HUMANITIES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT09",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0930012026.pdf",
+    abstract: "Exploring nature as psyche and seasonal guide in Richard C. Bower's Pleasures in the Pathless Woods."
   },
   {
     id: 10,
-    title: "Between Nations and Narratives: Transnational Engagement and Flexible Citizenship in American Betiya",
-    author: "Kakoli Debnath and Dr. Binda Sah",
-    category: "DIASPORA & TRANSNATIONALISM",
-    volumeLabel: "Vol I, Issue III (July 2025)",
-    pages: "pp. 83-90",
-    doi: "10.5281/zenodo.1082338",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_.38.pdf",
-    abstract: "Diasporic negotiations of identity, hybridity, and parental expectations in young adult transnational literature."
+    title: "Interrogating the ‘Santhal’ Reality: A Study of Destitution and Exploitation in Select Works of Hansda Sowvendra Sekhar.",
+    author: "Shuvani Sengupta",
+    category: "INDIGENOUS & TRIBAL LITERATURES",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT10",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT1030012026.pdf",
+    abstract: "A study of destitution and exploitation in select works of Hansda Sowvendra Sekhar."
+  },
+  {
+    id: 11,
+    title: "Can Nature be humanized in Anthropocene? Human-Nature interface and the allegory of Anthropomorphism in Dhan Gopal Mukherji’s novella, Gay-Neck: The Story of a Pigeon (1927).",
+    author: "Amlan Gayen",
+    category: "ANTHROPOCENE & POSTHUMANISM",
+    volumeLabel: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT11",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT1130012026.pdf",
+    abstract: "Examining the human-nature interface and the allegory of anthropomorphism in Dhan Gopal Mukherji's Gay-Neck: The Story of a Pigeon (1927)."
   }
 ];
 
@@ -151,7 +162,7 @@ const CurrentIssue = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [articles, setArticles] = useState(defaultIssueArticles);
   const [issueInfo, setIssueInfo] = useState({
-    title: "Volume I, Issue III (July, 2025)",
+    title: "Our Latest Contribution Volume I Issue I (Jan 2026) is live..",
     date: "July, 2025",
     volume: "Volume I",
     issue: "Issue III",
@@ -173,9 +184,9 @@ const CurrentIssue = () => {
   return (
     <div className="flex-grow bg-[#F9F6F0] text-[#2C2C2C] py-12 md:py-20 px-4">
       <SEO
-        title={`Current Issue: ${issueInfo.title} | The Literary Scientist`}
-        description={`Read the latest peer-reviewed research papers published in The Literary Scientist: ${issueInfo.title}. Open access and freely downloadable.`}
-        keywords="The Literary Scientist current issue, research articles, peer reviewed papers, literature and science"
+        title={`Current Issue: ${issueInfo.title} | LITERARIA`}
+        description={`Read the latest peer-reviewed research papers published in LITERARIA: ${issueInfo.title}. Open access and freely downloadable.`}
+        keywords="LITERARIA current issue, research articles, peer reviewed papers, literature and science"
         canonical="/current-issue"
       />
 
@@ -216,7 +227,7 @@ const CurrentIssue = () => {
                 <div 
                   onClick={() => setActiveModalPoster({
                     src: issueInfo.coverImg,
-                    title: `The Literary Scientist — ${issueInfo.title}`,
+                    title: `LITERARIA — ${issueInfo.title}`,
                     subtitle: "Official Issue Cover Artwork • ISSN: 3048-7366",
                     downloadName: "TLS_Current_Issue_Cover.png"
                   })}

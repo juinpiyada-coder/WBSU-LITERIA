@@ -126,8 +126,8 @@ const guidelines = [
     title: "11. Submission Process",
     icon: FaCheckCircle,
     items: [
-      { label: "Submission Portal", value: "Submit the paper through the online submission portal of 'The Literary Scientist' or as instructed in the Call for Papers" },
-      { label: "Compliance", value: "Please strictly follow the specific guidelines and author checklist provided by The Literary Scientist" }
+      { label: "Submission Portal", value: "Submit the paper through the online submission portal of 'LITERARIA' or as instructed in the Call for Papers" },
+      { label: "Compliance", value: "Please strictly follow the specific guidelines and author checklist provided by LITERARIA" }
     ]
   }
 ];
@@ -141,14 +141,14 @@ const AuthorGuidelines = () => {
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-[#1E2530] text-[#F9F6F0] rounded-full text-xs font-semibold tracking-wider uppercase mb-4 shadow-sm">
-            The Literary Scientist • Guidelines
+            LITERARIA • Guidelines
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-[#1E2530] font-serif uppercase tracking-tight mb-4">
             Submission Guidelines
           </h1>
           <div className="w-24 h-1 bg-[#8E7C68] mx-auto rounded-full mb-6"></div>
           <p className="text-base sm:text-lg text-[#5C5446] font-serif leading-relaxed">
-            Please carefully review the following formatting, structural, ethical, and referencing requirements before submitting your manuscript to <em>The Literary Scientist</em>.
+            Please carefully review the following formatting, structural, ethical, and referencing requirements before submitting your manuscript to <em>LITERARIA</em>.
           </p>
         </div>
 
@@ -220,13 +220,13 @@ const AuthorGuidelines = () => {
               Need Help With Your Submission?
             </h3>
             <p className="text-sm text-[#5C5446] font-serif">
-              Please consult us through <a href="mailto:contactus@theliteraryscientist.org" className="font-bold text-[#1E2530] underline hover:text-[#8E7C68]">contactus@theliteraryscientist.org</a> if further assistance is required.
+              Please consult us through <a href="mailto:contactus@literaria-ajournaloftheenglishdepartmentwbsu.org" className="font-bold text-[#1E2530] underline hover:text-[#8E7C68]">contactus@literaria-ajournaloftheenglishdepartmentwbsu.org</a> if further assistance is required.
             </p>
           </div>
 
           <div className="flex-shrink-0">
             <a
-              href="mailto:contactus@theliteraryscientist.org"
+              href="mailto:contactus@literaria-ajournaloftheenglishdepartmentwbsu.org"
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-white border border-[#E5E0D8] text-[#1E2530] rounded-xl font-bold text-sm hover:bg-[#EFE9DF] transition-all shadow-sm"
             >
               <FaEnvelope className="text-[#8E7C68]" /> Email Editorial Desk

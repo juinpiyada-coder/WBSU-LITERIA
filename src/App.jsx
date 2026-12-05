@@ -48,6 +48,7 @@ import AdminDashboard from './pages/dashboards/admin/AdminDashboard';
 import AdminProfile from './pages/dashboards/admin/AdminProfile';
 import UserManagement from './pages/dashboards/admin/UserManagement';
 import EditorManagement from './pages/dashboards/admin/EditorManagement';
+import ReviewerApplications from './pages/dashboards/admin/ReviewerApplications';
 import SystemSettings from './pages/dashboards/admin/SystemSettings';
 import BrandingUI from './pages/dashboards/admin/BrandingUI';
 import AuditLogs from './pages/dashboards/admin/AuditLogs';
@@ -126,6 +127,7 @@ function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="profile" element={<AdminProfile />} />
               <Route path="users" element={<UserManagement />} />
+              <Route path="reviewer-applications" element={<ReviewerApplications />} />
               <Route path="editors" element={<EditorManagement />} />
               <Route path="settings" element={<SystemSettings />} />
               <Route path="branding" element={<BrandingUI />} />
@@ -154,10 +156,6 @@ function App() {
               <Route path="invitations" element={<ReviewerDashboard activeFilter="invitations" activeTab="invitations" />} />
               <Route path="my-reviews" element={<ReviewerDashboard activeFilter="assigned" activeTab="my-reviews" />} />
               <Route path="completed" element={<ReviewerDashboard activeFilter="completed" activeTab="completed" />} />
-              <Route path="messages" element={<ReviewerDashboard activeFilter="ALL" activeTab="messages" />} />
-              <Route path="expertise" element={<AdminProfile />} />
-              <Route path="history" element={<ReviewerDashboard activeFilter="completed" activeTab="history" />} />
-              <Route path="payment-history" element={<ReviewerDashboard activeFilter="ALL" activeTab="payment-history" />} />
               <Route path="profile" element={<AdminProfile />} />
             </Route>
             

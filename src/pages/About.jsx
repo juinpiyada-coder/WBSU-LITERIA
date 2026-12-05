@@ -56,8 +56,8 @@ const About = () => {
     <div className="flex-grow bg-[#F9F6F0] text-[#2C2C2C] py-16 md:py-24 px-4">
       <SEO
         title="About The Journal (ISSN: 3048-7366)"
-        description="Learn about the aims, scope, interdisciplinary vision, and open-access publication ethos of The Literary Scientist: A Multi-Disciplinary Journal for Literature and Science."
-        keywords="About The Literary Scientist, journal aims and scope, interdisciplinary literature and science, peer review policy, ISSN 3048-7366"
+        description="Learn about the aims, scope, interdisciplinary vision, and open-access publication ethos of LITERARIA: A Journal of the Department of English, WBSU."
+        keywords="About LITERARIA, journal aims and scope, interdisciplinary literature and science, peer review policy, ISSN 3048-7366"
         canonical="/about"
       />
       <div className="max-w-6xl mx-auto space-y-16">
@@ -81,7 +81,7 @@ const About = () => {
             About The Journal
           </h1>
           <p className="text-xl sm:text-2xl text-[#8E7C68] font-serif italic mb-6 font-medium">
-            The Literary Scientist: A Multi-Disciplinary Journal for Literature and Science
+            LITERARIA: A Journal of the Department of English, WBSU
           </p>
           <div className="w-24 h-1 bg-[#8E7C68] mx-auto rounded-full mb-6"></div>
           <p className="text-base sm:text-lg text-[#5C5446] leading-relaxed font-serif">
@@ -106,11 +106,11 @@ const About = () => {
 
             <div className="space-y-5 text-base sm:text-lg text-[#5C5446] font-serif leading-relaxed">
               <p>
-                <strong>The Literary Scientist: A Multi-Disciplinary Journal for Literature and Science</strong> is a multilingual (Bengali, English) multi-disciplinary peer-reviewed academic journal for literature and science.
+                <strong>LITERARIA: A Journal of the Department of English, WBSU</strong> is a multilingual (Bengali, English) multi-disciplinary peer-reviewed academic journal for literature and science.
               </p>
               
               <p>
-                The Literary Scientist follows an Open Access Policy for copyright and licensing. If you are using or reproducing content from this platform, you need to appropriately cite the author(s) and the journal name.
+                LITERARIA follows an Open Access Policy for copyright and licensing. If you are using or reproducing content from this platform, you need to appropriately cite the author(s) and the journal name.
               </p>
 
               <p>
@@ -118,7 +118,7 @@ const About = () => {
               </p>
 
               <p className="bg-[#FAF7F2] border-l-4 border-[#8E7C68] p-4 sm:p-5 rounded-r-xl italic text-[#2C2C2C]">
-                "The Literary Scientist, a new venture, seeks to bridge the gap between academic and 'non-academic' disciplines, fostering innovative research and encouraging a vibrant scholarly community."
+                "LITERARIA, a new venture, seeks to bridge the gap between academic and 'non-academic' disciplines, fostering innovative research and encouraging a vibrant scholarly community."
               </p>
             </div>
           </div>
@@ -142,7 +142,7 @@ const About = () => {
               </h2>
 
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-serif">
-                With a focus on the latest and most contemporary developments, <em>The Literary Scientist</em> provides a platform for researchers, scholars, and experts to contribute their valuable insights and explore the multifaceted relationship between Social Science, Literature, and Humanities at large.
+                With a focus on the latest and most contemporary developments, <em>LITERARIA</em> provides a platform for researchers, scholars, and experts to contribute their valuable insights and explore the multifaceted relationship between Social Science, Literature, and Humanities at large.
               </p>
 
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-serif">
@@ -177,7 +177,7 @@ const About = () => {
                 Symposia, Conferences & Workshops
               </h3>
               <p className="text-[#5C5446] text-sm leading-relaxed font-serif mb-4">
-                Through its rigorous peer-review process, <em>The Literary Scientist</em> maintains a commitment to scholarly excellence, ensuring that only high-quality, original research is published.
+                Through its rigorous peer-review process, <em>LITERARIA</em> maintains a commitment to scholarly excellence, ensuring that only high-quality, original research is published.
               </p>
               <p className="text-[#5C5446] text-sm leading-relaxed font-serif">
                 The journal also encourages interdisciplinary conversations by organizing conferences, symposia, and workshops, providing a platform for researchers to share their findings and engage in intellectual discourse.
@@ -243,10 +243,10 @@ const About = () => {
               Advancing Knowledge Across Boundaries
             </h2>
             <p className="text-sm sm:text-base text-[#5C5446] leading-relaxed font-serif">
-              By combining the richness of literature with the rigour of scientific inquiry, <strong>The Literary Scientist</strong> contributes to the advancement of knowledge and offers fresh perspectives on the complex interplay between human society, literature, and the physical world. It invites researchers, scholars and the specialists to delve into the captivating realm where these fields converge, uncovering new insights that can shape our understanding of the world and inform future endeavour.
+              By combining the richness of literature with the rigour of scientific inquiry, <strong>LITERARIA</strong> contributes to the advancement of knowledge and offers fresh perspectives on the complex interplay between human society, literature, and the physical world. It invites researchers, scholars and the specialists to delve into the captivating realm where these fields converge, uncovering new insights that can shape our understanding of the world and inform future endeavour.
             </p>
             <p className="text-base sm:text-lg font-bold text-[#1E2530] font-serif">
-              The Literary Scientist welcomes submissions and encourages researchers to contribute to this vibrant intellectual space.
+              LITERARIA welcomes submissions and encourages researchers to contribute to this vibrant intellectual space.
             </p>
 
             <div className="flex flex-wrap justify-center items-center gap-4 pt-4">

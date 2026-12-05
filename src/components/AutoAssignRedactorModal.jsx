@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { FaShieldAlt, FaFilePdf, FaCheckCircle, FaUserCheck, FaDownload, FaTimes, FaLock } from 'react-icons/fa';
+import { FaShieldAlt, FaFilePdf, FaCheckCircle, FaUserCheck, FaDownload, FaTimes, FaLock, FaPlusCircle } from 'react-icons/fa';
 import { autoRedactManuscriptPdf } from '../utils/pdfRedactor';
 import { apiFetch, resolveFileUrl } from '../utils/api';
 import { toast } from 'react-toastify';
+import ReviewerOnboardingModal from './ReviewerOnboardingModal';
 
 export default function AutoAssignRedactorModal({
   isOpen,

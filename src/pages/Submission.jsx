@@ -127,8 +127,8 @@ const guidelines = [
     title: "11. Submission Process",
     icon: FaCheckCircle,
     items: [
-      { label: "Online System", value: "Submit the paper through the online submission system of 'The Literary Scientist' or as instructed in the Call for Papers" },
-      { label: "Guidelines", value: "Please follow the specific guidelines provided by The Literary Scientist" }
+      { label: "Online System", value: "Submit the paper through the online submission system of 'LITERARIA' or as instructed in the Call for Papers" },
+      { label: "Guidelines", value: "Please follow the specific guidelines provided by LITERARIA" }
     ]
   }
 ];
@@ -149,7 +149,7 @@ const Submission = () => {
             </h1>
             <div className="w-24 h-1 bg-[#8E7C68] mx-auto rounded-full mb-6"></div>
             <p className="text-base sm:text-lg text-[#5C5446] font-serif leading-relaxed">
-              Please follow the specific guidelines provided by <em>The Literary Scientist</em> before uploading your manuscript.
+              Please follow the specific guidelines provided by <em>LITERARIA</em> before uploading your manuscript.
             </p>
           </div>
         </AnimatedSection>
@@ -262,16 +262,16 @@ const Submission = () => {
               Questions Regarding Submissions?
             </h3>
             <p className="text-sm text-[#5C5446] font-serif">
-              <strong>Note:</strong> Please consult us through <a href="mailto:contactus@theliteraryscientist.org" className="font-bold text-[#1E2530] underline hover:text-[#8E7C68]">contactus@theliteraryscientist.org</a> if further help is required.
+              <strong>Note:</strong> Please consult us through <a href="mailto:contactus@literaria-ajournaloftheenglishdepartmentwbsu.org" className="font-bold text-[#1E2530] underline hover:text-[#8E7C68]">contactus@literaria-ajournaloftheenglishdepartmentwbsu.org</a> if further help is required.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3 flex-shrink-0">
             <a
-              href="mailto:contactus@theliteraryscientist.org"
+              href="mailto:contactus@literaria-ajournaloftheenglishdepartmentwbsu.org"
               className="inline-flex items-center gap-2 px-5 py-3 bg-[#FAF7F2] hover:bg-[#EFE9DF] text-[#1E2530] border border-[#E5E0D8] rounded-xl font-bold text-sm transition-all"
             >
-              <FaEnvelope className="text-[#8E7C68]" /> contactus@theliteraryscientist.org
+              <FaEnvelope className="text-[#8E7C68]" /> contactus@literaria-ajournaloftheenglishdepartmentwbsu.org
             </a>
             <Link
               to="/register"

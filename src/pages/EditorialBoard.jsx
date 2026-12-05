@@ -33,7 +33,7 @@ const EditorialBoard = () => {
           <div className="text-center max-w-4xl mx-auto">
             <div className="flex flex-wrap justify-center items-center gap-2 mb-4">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-[#1E2530] text-[#F9F6F0] rounded-full text-xs md:text-sm font-semibold tracking-wider shadow-sm">
-                <FaAward className="text-[#D4AF37]" /> ISSN: 3048-7366 (ONLINE)
+                <FaAward className="text-[#D4AF37]" /> Department of English, WBSU
               </span>
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white border border-[#E5E0D8] text-[#5C5446] rounded-full text-xs md:text-sm font-medium shadow-sm">
                 <FaShieldAlt className="text-[#8E7C68]" /> Double-Blind Peer Review
@@ -47,7 +47,7 @@ const EditorialBoard = () => {
               Editorial Board
             </h1>
             <p className="text-xl sm:text-2xl text-[#8E7C68] font-serif italic mb-6 font-medium">
-              The Literary Scientist: A Multi-Disciplinary Journal for Literature and Science
+              LITERARIA: A Journal of the Department of English, WBSU
             </p>
             <div className="w-24 h-1 bg-[#8E7C68] mx-auto rounded-full mb-6"></div>
             <p className="text-base sm:text-lg text-[#5C5446] font-serif max-w-3xl mx-auto leading-relaxed">
@@ -186,10 +186,10 @@ const EditorialBoard = () => {
 
             <div className="flex flex-wrap gap-3 justify-center">
               <a
-                href="mailto:editor-in-chief@theliteraryscientist.org"
+                href="mailto:editor-in-chief@literaria-ajournaloftheenglishdepartmentwbsu.org"
                 className="inline-flex items-center gap-2 px-5 py-3 bg-[#1E2530] hover:bg-[#2C384A] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow"
               >
-                <FaEnvelope className="text-[#D4AF37]" /> editor-in-chief@theliteraryscientist.org
+                <FaEnvelope className="text-[#D4AF37]" /> editor-in-chief@literaria-ajournaloftheenglishdepartmentwbsu.org
               </a>
               <Link
                 to="/start-submission"

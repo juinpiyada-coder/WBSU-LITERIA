@@ -223,25 +223,14 @@ const DashboardLayout = ({ title }) => {
             </>
           )}
 
-          {/* Reviewer Side Panel Navigation (Scholarly OS Style) */}
+          {/* Reviewer Side Panel Navigation (Clean, Focused Scholarly Workflow) */}
           {userRole === 'reviewer' && (
             <>
-              {renderNavItem(dashPrefix, FaHome, 'Reviewer Dashboard')}
-              {renderNavItem(`${dashPrefix}/invitations`, FaEnvelopeOpenText, 'Review Invitations', 4, 'bg-blue-600')}
-              {renderNavItem(`${dashPrefix}/my-reviews`, FaListAlt, 'My Reviews', 6, 'bg-amber-600')}
-              {renderNavItem(`${dashPrefix}/completed`, FaCheckCircle, 'Completed Reviews', 18, 'bg-emerald-600')}
-              {renderNavItem(`${dashPrefix}/messages`, FaEnvelope, 'Messages', 3, 'bg-indigo-600')}
-              {renderNavItem(`${dashPrefix}/profile`, FaUser, 'Profile')}
-              
-              <div className="pt-4 pb-1.5 px-3">
-                <p className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">Resources & History</p>
-              </div>
-
-              {renderNavItem(`${dashPrefix}/expertise`, FaGraduationCap, 'Expertise & Interests')}
-              {renderNavItem(`${dashPrefix}/history`, FaHistory, 'Review History')}
-              {renderNavItem('/anonymous-review', FaBookReader, 'Reviewer Guidelines')}
-              {renderNavItem(`${dashPrefix}/payment-history`, FaCreditCard, 'Payment History')}
-              {renderNavItem('/contact', FaQuestionCircle, 'Support')}
+              {renderNavItem(dashPrefix, FaHome, 'Dashboard')}
+              {renderNavItem(`${dashPrefix}/invitations`, FaEnvelopeOpenText, 'Review Invitations')}
+              {renderNavItem(`${dashPrefix}/my-reviews`, FaListAlt, 'My Reviews')}
+              {renderNavItem(`${dashPrefix}/completed`, FaCheckCircle, 'Completed Reviews')}
+              {renderNavItem(`${dashPrefix}/profile`, FaUser, 'My Profile')}
             </>
           )}
           
@@ -262,6 +251,7 @@ const DashboardLayout = ({ title }) => {
               </div>
               
               {renderNavItem('/admin/dashboard/editors', FaUserTie, 'Manage Editors')}
+              {renderNavItem('/admin/dashboard/reviewer-applications', FaGraduationCap, 'Reviewer Panel')}
               {renderNavItem('/admin/dashboard/users', FaUsers, 'Users')}
               {renderNavItem('/admin/dashboard/settings', FaCog, 'Settings')}
               {renderNavItem('/admin/dashboard/branding', FaPaintBrush, 'Branding')}
@@ -284,23 +274,6 @@ const DashboardLayout = ({ title }) => {
             </>
           )}
         </nav>
-
-        {/* Need Help Card (Scholarly OS Style) */}
-        {userRole === 'reviewer' && (
-          <div className="p-3 mx-2 mb-2 rounded-2xl bg-slate-900 text-white shadow-xs">
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-amber-300">
-                <FaHeadset className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold leading-tight">Need Help?</p>
-                <Link to="/contact" className="text-[10px] text-slate-400 hover:text-white transition-colors flex items-center gap-1">
-                  View Help Center <FaExternalLinkAlt className="text-[8px]" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
         
         {/* Logout Footer */}
         <div className="p-3 border-t border-slate-100" style={{ backgroundColor: sidebarBg }}>

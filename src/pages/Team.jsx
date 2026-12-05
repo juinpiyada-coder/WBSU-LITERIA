@@ -155,11 +155,11 @@ const Team = () => {
               Our Team
             </h1>
             <p className="text-xl sm:text-2xl text-[#8E7C68] font-serif italic mb-6 font-medium">
-              The Literary Scientist: A Multi-Disciplinary Journal for Literature and Science
+              LITERARIA: A Journal of the Department of English, WBSU
             </p>
             <div className="w-24 h-1 bg-[#8E7C68] mx-auto rounded-full mb-6"></div>
             <p className="text-base sm:text-lg text-[#5C5446] font-serif max-w-3xl mx-auto leading-relaxed">
-              Meet the founders, managing editor, associate editors, and assistant editors driving the academic vision, peer-review governance, and technical publishing operations of <em>The Literary Scientist</em>.
+              Meet the founders, managing editor, associate editors, and assistant editors driving the academic vision, peer-review governance, and technical publishing operations of <em>LITERARIA</em>.
             </p>
           </div>
         </AnimatedSection>

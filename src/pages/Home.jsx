@@ -37,123 +37,135 @@ import {
 const featuredSliderPapers = [
   {
     id: 1,
-    title: "Bridging Cinematic Narratives and Literary Depths: Fusions in Contemporary Mythological Novels Concerning Amish Tripathi’s Ram Chandra Series",
-    author: "Garima Singh",
-    category: "MYTHOLOGICAL FICTION & CINEMA",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 26-30",
-    doi: "10.5281/zenodo.1082326",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_26.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Religious texts in the Indian context are perhaps the most utilised and most admired for every generation and genre. Irrespective of belonging to the contemporary age or being placed in the erstwhile era, Indian mythology and its umpteen tributaries have significantly influenced Indian Literature. The recent trends in the last decade have focused on exploring mythical tales in the light of modern literary texts and creating connections between archaeological evidence and mythical stories. The narratives in such works have been constructed as such to enamour a wider audience to take them through an emotionally resonant journey. The vivid descriptions construct a visual experience that mirrors the cinematic composition. Amish Tripathi does this experiment in the Ram Chandra Series and weaves a visual spectacle in a cinematic tapestry. This paper examines the gripping cinematic structure of the Ram Chandra Series by Amish Tripathi and explores the building of gradually diversified and multi-dimensional narratives in contemporary mythical novels. Along with that, it also attempts to analyze the book series from a modern and newly cultured perspective, creating a grand landscape and visual imagery through immersive experiences that construct a live-action substitute through contemporary literary texts.`
+    title: "Engineered Outrage: Youth, Media and the Ritual of Violence in Adolescence.",
+    author: "Bikiran Dhar",
+    category: "MEDIA & CULTURAL STUDIES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT01",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0130012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "An examination of youth, media, and the ritual of violence in adolescence."
   },
   {
     id: 2,
-    title: "Retelling the Past: Cinematic Narratives of Oppression and Resistance in Bolivia and Bengal",
-    author: "Ahana Bhandari",
-    category: "COMPARATIVE CULTURAL STUDIES",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 31-36",
-    doi: "10.5281/zenodo.1082327",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_27.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Politics forms the backbone of the cinematic visions of Jorge Sanjines and Mrinal Sen, filmmakers from twentieth-century Bolivia and Bengal respectively. This paper examines the potential of cinema as a weapon of resistance by focusing on Sanjines’ El Corajo del Pueblo (1971) and Sen’s Akaler Sandhane (1982). Sanjines reconstructs the events of the 1967 San Juan massacre, where Bolivian government forces violently attacked striking tin miners, while Sen’s film depicts a film crew’s journey to rural Bengal to make a film about the devastating 1943 famine—a man-made tragedy linked to colonial exploitation during World War II. Both films revisit political violence through experimental cinematic forms that blur the boundaries between fiction and documentary. This paper explores how the directors’ direct engagement with oppressed communities becomes a tool for documenting collective memory and resistance. It also analyzes the use of aesthetics—non-linear narratives, montage, and self-reflexivity—as political strategies to foreground the realities of marginalized voices. In examining the coexistence of past and present within the structure of both films, the paper argues that the filmmaking process itself becomes an act of political intervention. Sanjines and Sen use cinema not just to represent, but to participate in resistance, offering a counter-narrative to dominant historical discourses. Their works demonstrate how film can function as a radical medium of protest, solidarity, and remembrance.`
+    title: "Brihannala as a non-binary form of Arjun in Mahabharata: the history and politics behind the myth.",
+    author: "Prarthana Roy",
+    category: "GENDER & MYTHOLOGY",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT02",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0230012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Exploring Brihannala as a non-binary form of Arjun in the Mahabharata and the history and politics behind the myth."
   },
   {
     id: 3,
-    title: "What Did She Know About Transformation That We Don’t?",
-    author: "Lina Mandal",
-    category: "LITERARY THEORY & CRITICISM",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 37-41",
-    doi: "10.5281/zenodo.1082328",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_28.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `An old woman lingers in Sir Bertilak’s castle, silent and unnoticed. Only at the end of Sir Gawain and the Green Knight is her name revealed—Morgan le Fay. A fleeting presence, a shadow behind the game. But was she merely a sorceress? Or a master of deeper knowledge, a scientist of transformation cloaked in mysticism? This paper reimagines Morgan le Fay through the lens of Le Morte d’Arthur, Vita Merlini, and medieval alchemical-herbal traditions. Far from a mere enchantress, her manipulation of life forms, elemental forces, and bodily change aligns with alchemy’s quest for transmutation, renewal and modern-day Pharmacology. Her creation of the Green Knight is no illusion—it echoes the origins of genetic manipulation. In medieval thought, metals were purified into gold through trial, just as Bertilak becomes a vessel of endurance and near-immortality to test Gawain’s virtue. The Green Knight’s seasonal return and survival of decapitation embody alchemical ideals of regeneration and the Elixir of Life. Could Morgan’s "sorcery" have roots in early proto-scientific knowledge? This interpretation is grounded in The Mirror of Alchemy (Roger Bacon), The Book of Secrets (Pseudo-Albertus Magnus), and The Emerald Tablet (Hermes Trismegistus), texts that blur the natural and the unnatural. Morgan’s imagined experimentations bridge medieval alchemy and modern debates on bioengineering, human enhancement, and life’s ethical boundaries. Perhaps Morgan wasn’t just shaping legend, but prefiguring the science and the dilemmas of the future.`
+    title: "Exiled in the Homeland: Migration, Refuge, and Diasporic Longings in the Fiction of Bibhutibhushan Bandyopadhyay.",
+    author: "Anusua Roy",
+    category: "MIGRATION & DIASPORA",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT03",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0330012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Investigating migration, refuge, and diasporic longings in the fiction of Bibhutibhushan Bandyopadhyay."
   },
   {
     id: 4,
-    title: "Laapataa Ladies: A Cinematic Satire on Gendered Invisibility and Rural Agency",
-    author: "Satyam Kumar",
-    category: "GENDER STUDIES & FILM",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 42-47",
-    doi: "10.5281/zenodo.1082330",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_30.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Kiran Rao’s Laapataa Ladies (2023) is a poignant and satirical exploration of women’s invisibility within the patriarchal fabric of rural India. Set against the backdrop of the early 2000s, the film opens with the accidental switching of two newlywed brides during a train journey—a mix-up that soon unravels into a nuanced commentary on gender, identity, and the oppressive social norms that dictate women's lives. While the plot appears light-hearted on the surface, it subtly challenges the audience to question the deep-rooted structures that normalize the marginalization of women, particularly in rural settings. This review positions Laapataa Ladies within the broader framework of feminist film discourse, examining how the film subverts conventional Bollywood tropes to foreground female subjectivity. Rao’s narrative resists the typical resolution-driven structure and instead prioritizes the internal journeys of the two protagonists as they navigate unexpected freedom, societal expectations, and self-discovery. The film’s portrayal of agency is refreshingly understated; rather than overt rebellion, the characters express resistance through small, meaningful acts that challenge the roles imposed upon them. Furthermore, the review engages with the film’s use of rural sociolinguistic textures, where dialect, humor, and silence serve as powerful tools of characterization and critique. Through authentic dialogues and situational irony, Laapataa Ladies crafts a world that is both specific and universally resonant. In doing so, Kiran Rao offers not just a story of misplaced brides, but a layered reflection on how women often find themselves lost within societal frameworks—and how they might begin to reclaim that space.`
+    title: "Fragmented Selves: Psychic and Embodied Disability in Erna Brodber’s Myal.",
+    author: "Divyarati Ghosh",
+    category: "DISABILITY & POSTCOLONIAL STUDIES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT04",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0430012026-1.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "A study of psychic and embodied disability in Erna Brodber's Myal."
   },
   {
     id: 5,
-    title: "Patachitra Tradition and Artist Kalam Pauta: A Theoretical Perspective on Art and Literature",
-    author: "Dr. Rakesh Kaibartya",
-    category: "ART, FOLK TRADITION & LITERATURE",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 48-54",
-    doi: "10.5281/zenodo.1082331",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_31.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `This paper explores the traditional Patachitra artistic motifs and their theoretical resonance in contemporary literary narratives, examining the intersection of indigenous art forms, folk oral storytelling, and evolving visual culture.`
+    title: "Providing Refuge, Reclaiming Memory: Spatial Practices and Sensory Remains in Naktala’s Refugee Settlement.",
+    author: "Mohona Chatterjee",
+    category: "MEMORY & REFUGEE STUDIES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT05",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0530012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Exploring spatial practices and sensory remains in Naktala's refugee settlement."
   },
   {
     id: 6,
-    title: "Beyond the Characters: Nature Shapes the Story in “Ullozhukku”",
-    author: "Dona Joseph",
-    category: "ECO-CRITICISM & NARRATIVE",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 55-60",
-    doi: "10.5281/zenodo.1082332",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_32.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `“Ullozhukku” (Under Current) is a 2024 Malayalam language drama film from India featuring female protagonists who represent two generations and the clash of their ideologies, experiences, and agency. It challenges the conventional positioning of women, motherhood, and the commodification of women. The dilemmas faced by the female protagonists, Anju (Parvathy Thiruvothu) and her mother-in-law, Leelamma (Urvashi), are both similar and different. Nature plays a significant role, a spectator, as the relentless rain and flooded surroundings amplify the characters' psychological distress.`
+    title: "Narrative Transformation: Exploring The Cultural Impact Of Novel-To-Film Adaptations Of Select 21st Century Film Adaptations.",
+    author: "Ambarish Upadhyay",
+    category: "ADAPTATION & FILM STUDIES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT06",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0630012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Exploring the cultural impact of novel-to-film adaptations in select 21st-century cinema."
   },
   {
     id: 7,
-    title: "How Ideology Shapes Consumption: The Case of Oil Palm Industry and Red Meat Production",
-    author: "Souvik Karmakar",
-    category: "ENVIRONMENTAL SCIENCES & POLICY",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 61-68",
-    doi: "10.5281/zenodo.1082333",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_.33.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `An examination of ideological apparatuses directing agro-industrial consumption paradigms, environmental sustainability, and ecological fallout in contemporary commodity systems.`
+    title: "Defining the affective implications in Lonely Castle in the Mirror and Dinner at the Homesick Restaurant: A Study of Affects through the lens of Silvan Tomkins.",
+    author: "Suchetana Saha",
+    category: "AFFECT THEORY & LITERATURE",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT07",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0730012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "A study of affects in Lonely Castle in the Mirror and Dinner at the Homesick Restaurant through the lens of Silvan Tomkins."
   },
   {
     id: 8,
-    title: "From ‘Little Maiden’ to ‘The Witch’: Exploring the Themes of Vampirism, Witchcraft and the Female Wanderer Through a Biographical Reading of Mary Coleridge’s “The Witch”",
-    author: "Shibangi Ghose",
-    category: "GOTHIC LITERATURE & GENDER",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 69-75",
-    doi: "10.5281/zenodo.1082334",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_34.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Investigating gothic tropes, nocturnal anxiety, female wanderers, and biographical underpinnings in Mary Coleridge's Victorian poetry through feminist and psychoanalytic lenses.`
+    title: "An Indofuturist Turn of Population Genetics and the Re-making of Feminist Fictions in the Speculative Space of ‘Terminal City’, ‘Ascension’ and ‘The Savior Who Wasn’t’ in Soham Guha’s Fractal Dreams that Unmake.",
+    author: "Tania Dhara and Simon Biswas",
+    category: "SPECULATIVE FICTION & FEMINISM",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT08",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0830012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "An Indofuturist examination of population genetics and feminist fictions in Soham Guha's Fractal Dreams that Unmake."
   },
   {
     id: 9,
-    title: "The Word as Weapon: Language, Power, and Black Male Representation in Morrison’s Narratives",
-    author: "Sakshi Virmani",
-    category: "AFRICAN AMERICAN LITERATURE",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 76-82",
-    doi: "10.5281/zenodo.1082337",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_37.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Analyzing the linguistic power structures, historical memory, and racialized masculine identities across Toni Morrison's seminal literary texts.`
+    title: "Eco-Poetics of a Journey: Nature as Psyche and Seasonal Guide in Richard C. Bower’s Pleasures in the Pathless Woods.",
+    author: "Suman Adak",
+    category: "ECO-POETICS & ENVIRONMENTAL HUMANITIES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT09",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0930012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Exploring nature as psyche and seasonal guide in Richard C. Bower's Pleasures in the Pathless Woods."
   },
   {
     id: 10,
-    title: "Between Nations and Narratives: Transnational Engagement and Flexible Citizenship in American Betiya",
-    author: "Kakoli Debnath and Dr. Binda Sah",
-    category: "DIASPORA & TRANSNATIONALISM",
-    volume: "Vol I, Issue III (July 2025)",
-    pages: "pp. 83-90",
-    doi: "10.5281/zenodo.1082338",
-    pdfUrl: "/Volume%20I%20Issue%20III/TLS20250103_.38.pdf",
-    coverImg: "/annousments/image2.png",
-    abstract: `Diasporic negotiations of identity, cultural hybridity, and parental expectations in young adult transnational literature, exploring the complex contours of flexible citizenship.`
+    title: "Interrogating the ‘Santhal’ Reality: A Study of Destitution and Exploitation in Select Works of Hansda Sowvendra Sekhar.",
+    author: "Shuvani Sengupta",
+    category: "INDIGENOUS & TRIBAL LITERATURES",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT10",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT1030012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "A study of destitution and exploitation in select works of Hansda Sowvendra Sekhar."
+  },
+  {
+    id: 11,
+    title: "Can Nature be humanized in Anthropocene? Human-Nature interface and the allegory of Anthropomorphism in Dhan Gopal Mukherji’s novella, Gay-Neck: The Story of a Pigeon (1927).",
+    author: "Amlan Gayen",
+    category: "ANTHROPOCENE & POSTHUMANISM",
+    volume: "Volume I, Issue I (Jan 2026)",
+    pages: "LIT11",
+    doi: "",
+    pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT1130012026.pdf",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    abstract: "Examining the human-nature interface and the allegory of anthropomorphism in Dhan Gopal Mukherji's Gay-Neck: The Story of a Pigeon (1927)."
   }
 ];
 
@@ -332,12 +344,12 @@ const Home = () => {
   // Live Database States
   const [liveArticles, setLiveArticles] = useState(defaultArticles);
   const [currentIssueInfo, setCurrentIssueInfo] = useState({
-    title: "Volume I, Issue III (July, 2025)",
+    title: "Our Latest Contribution Volume I Issue I (Jan 2026) is live..",
     volume: "Volume I",
     issue: "Issue III",
     date: "July, 2025",
     description: "This edition brings together rigorous cross-disciplinary investigations exploring contemporary mythological literature, cinema, gendered rural agency, folk art traditions, eco-criticism, and transnational identities.",
-    coverImg: "/annousments/image2.png",
+    coverImg: "/literaria-inaugural-cover.jpg",
     articlesCount: 10
   });
   const [previousIssuesList, setPreviousIssuesList] = useState(defaultPreviousIssues);
@@ -471,186 +483,13 @@ const Home = () => {
   return (
     <div className="flex-grow flex flex-col bg-[#F9F6F0] text-[#2C2C2C]">
       <SEO
-        title="The Literary Scientist | A Multi-Disciplinary Journal for Literature and Science"
-        description="The Literary Scientist (ISSN: 3048-7366) is an open-access, peer-reviewed journal publishing innovative multidisciplinary research at the intersection of literary theory and scientific disciplines."
-        keywords="The Literary Scientist, academic journal, literature and science, ISSN 3048-7366, peer-reviewed research, multidisciplinary humanities, open access"
+        title="LITERARIA | A Multi-Disciplinary Journal for Literature and Science"
+        description="LITERARIA (Department of English, WBSU) is an open-access, peer-reviewed journal publishing innovative multidisciplinary research at the intersection of literary theory and scientific disciplines."
+        keywords="LITERARIA, academic journal, literature and science, peer-reviewed research, multidisciplinary humanities, open access"
         canonical="/"
       />
       
       {/* 1. CINEMATIC FEATURED RESEARCH PAPERS SLIDER */}
-      <section 
-        ref={sliderRef}
-        aria-label="Featured Research Papers"
-        className="w-full bg-[#16191E] text-white border-b border-gray-800/80 relative z-10 overflow-hidden select-none"
-        onMouseEnter={() => setIsSliderPaused(true)}
-        onMouseLeave={() => setIsSliderPaused(false)}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      >
-        {/* Subtle Ambient Lighting & Accents */}
-        <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-[#8E7C68]/15 rounded-full blur-3xl pointer-events-none -mr-32 -mt-32"></div>
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-950/20 rounded-full blur-3xl pointer-events-none -ml-32 -mb-32"></div>
-
-        {/* Top Progress Bar for Autoplay Timer */}
-        <div className="w-full h-1 bg-white/10 relative overflow-hidden">
-          <div 
-            key={`${activeSlideIndex}-${isSliderPaused}`}
-            className="h-full bg-gradient-to-r from-[#D32F2F] to-[#D4AF37]"
-            style={{
-              width: '100%',
-              animation: isSliderPaused ? 'none' : `progressFill ${SLIDE_DURATION}ms linear forwards`
-            }}
-          />
-        </div>
-
-        {/* Main Slide Content Grid */}
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-6 sm:py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10 min-h-[380px] lg:min-h-[410px]">
-          
-          {/* Left Column: Visual Cover Card */}
-          <div className="lg:col-span-4 xl:col-span-4 relative flex items-center justify-center">
-            <div 
-              onClick={() => setActiveModalPoster({
-                src: currentPaper.coverImg || "/annousments/image2.png",
-                title: `The Literary Scientist — ${currentPaper.volume}`,
-                subtitle: `Cover Artwork • Featured: ${currentPaper.author}`,
-                downloadName: `The_Literary_Scientist_Paper_${currentPaper.id}_Cover.png`,
-                pdfLink: currentPaper.pdfUrl
-              })}
-              className="relative group cursor-pointer w-full max-w-[220px] sm:max-w-[240px] lg:max-w-[260px] h-[230px] sm:h-[260px] lg:h-[290px] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/15 bg-[#12151A] flex items-center justify-center transform transition-transform duration-300 hover:scale-[1.02]"
-            >
-              <img
-                src={currentPaper.coverImg || "/annousments/image2.png"}
-                alt={`Cover for ${currentPaper.title}`}
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                loading="eager"
-              />
-              {/* Subtle vignette gradients */}
-              <div className="hidden lg:block absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#16191E] to-transparent pointer-events-none"></div>
-              <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#16191E] to-transparent pointer-events-none"></div>
-              
-              {/* Enlarge Hover Overlay */}
-              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-2 backdrop-blur-[2px]">
-                <FaExpandAlt className="text-sm text-[#D4AF37]" />
-                <span>Enlarge Cover</span>
-              </div>
-
-              {/* Volume Badge */}
-              <div className="absolute top-3 left-3 bg-[#1E2530]/90 backdrop-blur-sm border border-white/20 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-md shadow-md flex items-center gap-1.5">
-                <FaAward className="text-[#D4AF37] text-[10px]" />
-                <span>{currentPaper.volume}</span>
-              </div>
-
-              {/* Pages Pill */}
-              <div className="absolute bottom-3 left-3 bg-[#12151A]/80 backdrop-blur-sm border border-white/10 text-gray-300 text-[10px] font-mono px-2 py-0.5 rounded">
-                {currentPaper.pages}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Paper Typography & Detailed Actions */}
-          <div 
-            key={activeSlideIndex}
-            className={`lg:col-span-8 xl:col-span-8 flex flex-col justify-between space-y-2.5 sm:space-y-3 ${
-              slideDirection === 'right' ? 'animate-slide-in-right' : 'animate-slide-in-left'
-            }`}
-          >
-            {/* Category Tag & Slide Counter */}
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-[#D32F2F] text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider rounded-md shadow-sm">
-                <span>{currentPaper.category}</span>
-              </span>
-              
-              <div className="flex items-center gap-1.5 text-xs text-gray-400 font-mono">
-                <span className="text-[#D4AF37] font-bold">{String(activeSlideIndex + 1).padStart(2, '0')}</span>
-                <span>/</span>
-                <span>{String(featuredSliderPapers.length).padStart(2, '0')}</span>
-              </div>
-            </div>
-
-            {/* Main Paper Title (Optimized Size, Line Clamping & Clickable Hyperlink to In-Browser Viewer) */}
-            <h2 
-              onClick={() => currentPaper.pdfUrl && setActivePdfViewer({
-                url: currentPaper.pdfUrl,
-                title: formatTitle(currentPaper.title),
-                author: currentPaper.author,
-                pages: currentPaper.pages,
-                doi: currentPaper.doi,
-                category: currentPaper.category
-              })}
-              className={`text-lg sm:text-xl md:text-2xl lg:text-[1.6rem] font-bold text-white font-serif leading-snug tracking-tight line-clamp-2 md:line-clamp-3 transition-colors ${
-                currentPaper.pdfUrl ? 'cursor-pointer hover:text-[#D4AF37] hover:underline underline-offset-4 decoration-[#D4AF37]/60' : ''
-              }`}
-              title={currentPaper.pdfUrl ? "Click to read full PDF paper online" : currentPaper.title}
-            >
-              {formatTitle(currentPaper.title)}
-            </h2>
-
-            {/* Author Attribution */}
-            <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-gray-200 font-serif">
-              <span className="text-[#D4AF37]">By</span>
-              <span>{currentPaper.author}</span>
-            </div>
-
-            {/* Abstract Text */}
-            <p className="text-gray-300 text-xs sm:text-sm font-serif leading-relaxed line-clamp-3 sm:line-clamp-4">
-              {currentPaper.abstract}
-            </p>
-
-            {/* Action Buttons & Metadata */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setActivePdfViewer({
-                  url: currentPaper.pdfUrl,
-                  title: formatTitle(currentPaper.title),
-                  author: currentPaper.author,
-                  pages: currentPaper.pages,
-                  doi: currentPaper.doi,
-                  category: currentPaper.category
-                })}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs sm:text-sm font-bold rounded-lg transition-all active:scale-95 cursor-pointer shadow-md"
-              >
-                <FaBookOpen className="text-white text-sm" />
-                <span>Read Full Article (Online View)</span>
-              </button>
-
-              <span className="text-xs text-gray-400 font-mono ml-auto hidden md:inline">
-                DOI: {currentPaper.doi}
-              </span>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Bottom Pagination Indicators (Pure Automatic Auto-Play Slider) */}
-        <div className="flex items-center justify-center gap-3 sm:gap-6 px-4 sm:px-8 py-3 bg-[#111317] border-t border-gray-800">
-          {/* Pagination Pill Indicators */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {featuredSliderPapers.map((paper, idx) => (
-              <button
-                key={paper.id}
-                type="button"
-                onClick={() => goToSlide(idx)}
-                className="p-1.5 flex items-center justify-center cursor-pointer transition-all duration-300 group"
-                title={`Paper ${idx + 1}: ${paper.title.substring(0, 40)}...`}
-                aria-label={`Slide ${idx + 1}`}
-              >
-                <span 
-                  className={`block h-2 sm:h-2.5 rounded-full transition-all duration-300 ${
-                    idx === activeSlideIndex 
-                      ? 'w-8 sm:w-10 bg-[#D32F2F] shadow-sm shadow-red-500/50' 
-                      : 'w-2 sm:w-2.5 bg-white/40 group-hover:bg-white/80'
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-
-      </section>
-
       {/* 2. JOURNAL INTRODUCTION & MISSION HERO SECTION */}
       <AnimatedSection animation="fade-in" duration={800}>
       <section className="bg-gradient-to-b from-white via-[#FAF7F2] to-[#F3EEE5] border-b border-[#E5E0D8] py-16 md:py-20 px-4 relative overflow-hidden">
@@ -664,7 +503,7 @@ const Home = () => {
           {/* ISSN & Badges */}
           <div className="flex flex-wrap justify-center items-center gap-2 md:gap-3 mb-6">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-[#1E2530] text-[#F9F6F0] rounded-full text-xs md:text-sm font-semibold tracking-wider shadow-sm">
-              <FaAward className="text-[#D4AF37]" /> ISSN: 3048-7366 (ONLINE)
+              <FaAward className="text-[#D4AF37]" /> Department of English, WBSU
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white border border-[#E5E0D8] text-[#5C5446] rounded-full text-xs md:text-sm font-medium shadow-sm">
               <FaLanguage className="text-[#8E7C68]" /> Multilingual (English & Bengali)
@@ -678,7 +517,7 @@ const Home = () => {
           <AnimatedSection animation="fade-up" delay={200}>
           {/* Main Title */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-[#1E2530] tracking-tight uppercase mb-4 font-serif">
-            The Literary Scientist
+            LITERARIA
           </h1>
           </AnimatedSection>
 
@@ -722,7 +561,7 @@ const Home = () => {
               <FaUserEdit className="text-[#8E7C68]" /> Submit Manuscript
             </Link>
             <a
-              href="/Review-Policy-TLS.pdf"
+              href="/publisher-policies"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#EFE9DF] text-[#5C5446] rounded-xl font-semibold text-sm sm:text-base hover:bg-[#E5DDCF] hover:text-[#2C2C2C] transition-all"
@@ -846,11 +685,11 @@ const Home = () => {
                 </div>
 
                 <h2 className="text-xl sm:text-2xl font-bold text-[#1E2530] mb-3 font-serif">
-                  Proud Recipient of ISSN: 3048-7366 (ONLINE)
+                  A Journal of the Department of English, WBSU
                 </h2>
 
                 <p className="text-sm sm:text-base text-[#5C5446] leading-relaxed mb-4 font-serif">
-                  We’re thrilled to announce that <strong>The Literary Scientist</strong> now proudly holds an <strong>ISSN: 3048-7366 (ONLINE)</strong>, marking a significant milestone in our journey. This achievement underscores our commitment to fostering interdisciplinary scholarship and creativity across literature, science, and beyond.
+                  We’re thrilled to announce that <strong>LITERARIA</strong> now proudly holds an <strong>Department of English, WBSU</strong>, marking a significant milestone in our journey. This achievement underscores our commitment to fostering interdisciplinary scholarship and creativity across literature, science, and beyond.
                 </p>
 
                 <p className="text-sm sm:text-base text-[#5C5446] leading-relaxed font-serif">
@@ -860,117 +699,6 @@ const Home = () => {
             </div>
           )}
 
-        </div>
-      </section>
-      </AnimatedSection>
-
-      {/* 4. CALL FOR CONTRIBUTIONS */}
-      <AnimatedSection animation="fade-up" delay={100}>
-      <section className="max-w-6xl mx-auto px-4 py-10 w-full">
-        <div className="bg-[#1E2530] text-white rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl border border-gray-700/60 relative overflow-hidden">
-          <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            
-            {/* Left Content Column */}
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#133E32] text-[#25D366] border border-[#1E5D4B] rounded-full text-xs font-bold uppercase tracking-widest mb-4">
-                  <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-                  CALL FOR CONTRIBUTION IS LIVE
-                </div>
-
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif leading-tight mb-3 text-white">
-                  Volume II, Issue I (2026): Call for Contributions
-                </h2>
-
-                <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-serif">
-                  We are pleased to announce the launch of our most recent contribution for our upcoming volume. Our Call for Contribution is already live for our upcoming volume. Take a look and share your thoughts within the submission period.
-                </p>
-              </div>
-
-              {/* Topics Highlights Box */}
-              <div className="bg-[#161D27] border border-white/10 rounded-2xl p-5 sm:p-6">
-                <h4 className="text-xs uppercase font-bold tracking-wider text-[#D4AF37] mb-3 font-sans">
-                  SCOPE OF RESEARCH TOPICS (OPEN FOR SUBMISSIONS):
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-gray-300 font-serif">
-                  {callTopics.map((topic, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <span className="text-emerald-400 font-bold">•</span>
-                      <span>{topic}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="/Volume%20II,%20Issue%202026%20%20Call%20For%20Papers%20.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#8E7C68] hover:bg-[#7D6B57] text-white rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
-                >
-                  <FaFilePdf className="text-sm" />
-                  <span>Document Details (PDF)</span>
-                  <FaExternalLinkAlt className="text-[10px] opacity-70" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveModalPoster({
-                    src: "/annousments/call_for_papers_2026.png",
-                    title: "Volume II, Issue I (2026) Call for Contributions",
-                    subtitle: "Official Call for Papers Announcement & Submission Details",
-                    downloadName: "The_Literary_Scientist_Call_For_Contributions_Vol2_Issue1_2026.png",
-                    pdfLink: "/Volume%20II,%20Issue%202026%20%20Call%20For%20Papers%20.pdf",
-                    isCallForContribution: true
-                  })}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#26303F] hover:bg-[#323F52] text-white border border-gray-600 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
-                >
-                  <FaExpandAlt className="text-xs" />
-                  <span>View Full Poster</span>
-                </button>
-
-                <Link
-                  to="/start-submission"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#009E60] hover:bg-[#008751] text-white rounded-xl font-bold text-xs sm:text-sm shadow-lg hover:shadow-emerald-900/40 transition-all cursor-pointer"
-                >
-                  <span>Submit Paper</span>
-                  <FaArrowRight className="text-xs" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Poster Preview Column */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div
-                onClick={() => setActiveModalPoster({
-                  src: "/annousments/call_for_papers_2026.png",
-                  title: "Volume II, Issue I (2026) Call for Contributions",
-                  subtitle: "Official Call for Papers Announcement & Submission Details",
-                  downloadName: "The_Literary_Scientist_Call_For_Contributions_Vol2_Issue1_2026.png",
-                  pdfLink: "/Volume%20II,%20Issue%202026%20%20Call%20For%20Papers%20.pdf",
-                  isCallForContribution: true
-                })}
-                className="relative group cursor-pointer max-w-[320px] sm:max-w-[340px] rounded-3xl overflow-hidden shadow-2xl border border-white/20 bg-white transform transition-all duration-300 hover:scale-[1.02] p-2"
-              >
-                <div className="rounded-2xl overflow-hidden bg-white flex items-center justify-center relative">
-                  <img
-                    src="/annousments/call_for_papers_2026.png"
-                    alt="The Literary Scientist - Call for Contributions"
-                    className="w-full h-auto max-h-[460px] object-contain block"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-3 left-3 bg-[#1E2530]/90 backdrop-blur-sm text-white px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 shadow">
-                    Volume II, Issue I (2026)
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
         </div>
       </section>
       </AnimatedSection>
@@ -988,8 +716,8 @@ const Home = () => {
               <div
                 onClick={() => setActiveModalPoster({
                   src: currentIssueInfo?.coverImg || "/annousments/image2.png",
-                  title: `The Literary Scientist — ${currentIssueInfo?.title || 'Volume I, Issue III (July, 2025)'}`,
-                  subtitle: `Official Issue Cover Artwork • ISSN: 3048-7366 (ONLINE)`,
+                  title: `LITERARIA — ${currentIssueInfo?.title || 'Our Latest Contribution Volume I Issue I (Jan 2026) is live..'}`,
+                  subtitle: `Official Issue Cover Artwork • Department of English, WBSU`,
                   downloadName: "The_Literary_Scientist_Current_Cover.png",
                   pdfLink: liveArticles[0]?.pdfUrl || null
                 })}
@@ -1024,7 +752,7 @@ const Home = () => {
               </div>
 
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1E2530] font-serif leading-tight">
-                {currentIssueInfo?.title || 'Volume I, Issue III (July, 2025)'}
+                {currentIssueInfo?.title || 'Our Latest Contribution Volume I Issue I (Jan 2026) is live..'}
               </h2>
 
               <p className="text-sm sm:text-base text-[#5C5446] leading-relaxed font-serif">
@@ -1036,8 +764,8 @@ const Home = () => {
                   type="button"
                   onClick={() => setActiveModalPoster({
                     src: currentIssueInfo?.coverImg || "/annousments/image2.png",
-                    title: `The Literary Scientist — ${currentIssueInfo?.title || 'Current Issue'}`,
-                    subtitle: `Official Issue Cover Artwork • ISSN: 3048-7366 (ONLINE)`,
+                    title: `LITERARIA — ${currentIssueInfo?.title || 'Current Issue'}`,
+                    subtitle: `Official Issue Cover Artwork • Department of English, WBSU`,
                     downloadName: "The_Literary_Scientist_Current_Cover.png",
                     pdfLink: liveArticles[0]?.pdfUrl || null
                   })}
@@ -1058,209 +786,6 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Search & Filter Header */}
-        <div id="articles-list" className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4">
-          <div>
-            <div className="flex items-center gap-2 text-[#8E7C68] font-bold text-xs uppercase tracking-widest mb-1.5">
-              <FaBookOpen className="text-xs" /> TABLE OF CONTENTS
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1E2530] font-serif">
-              Published Research Articles
-            </h3>
-            <p className="text-[#5C5446] text-xs sm:text-sm mt-1 font-serif">
-              Select any paper below to view full details and download the peer-reviewed PDF manuscript.
-            </p>
-          </div>
-
-          {/* Quick Search in Current Issue */}
-          <div className="w-full md:w-80">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search articles, authors, DOI..."
-                className="w-full pl-9 pr-4 py-2 bg-white border border-[#E5E0D8] rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#8E7C68] focus:ring-1 focus:ring-[#8E7C68] shadow-xs"
-              />
-              <FaSearch className="absolute left-3 top-3 text-gray-400 text-xs" />
-            </div>
-          </div>
-        </div>
-
-        {/* Articles List Grid */}
-        <div className="space-y-4 mb-10">
-          {filteredArticles.length === 0 ? (
-            <div className="bg-white p-12 rounded-2xl text-center border border-[#E5E0D8] text-[#5C5446]">
-              <p className="font-semibold text-lg">No articles found matching "{searchTerm}"</p>
-              <button
-                onClick={() => setSearchTerm('')}
-                className="mt-3 text-sm text-[#8E7C68] underline hover:text-[#2C2C2C] cursor-pointer"
-              >
-                Clear Search
-              </button>
-            </div>
-          ) : (
-            filteredArticles.map((article, index) => (
-              <article
-                key={article.id || index}
-                className="bg-white border border-[#EBE6DE] hover:border-[#8E7C68]/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all duration-200 group flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
-              >
-                <div className="flex items-start gap-4 flex-grow">
-                  {/* Article index pill */}
-                  <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-[#FAF7F2] border border-[#E5E0D8] text-[#8E7C68] font-bold text-xs flex items-center justify-center font-mono">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded bg-[#FAF7F2] text-[#8E7C68] border border-[#EFE9DF]">
-                        {article.category}
-                      </span>
-                      <span className="text-[11px] text-gray-500 font-medium">
-                        {article.volumeLabel || currentIssueInfo?.title || "Vol I, Issue III (July 2025)"}
-                      </span>
-                    </div>
-
-                    <h3 
-                      onClick={() => article.pdfUrl && setActivePdfViewer({
-                        url: article.pdfUrl,
-                        title: formatTitle(article.title),
-                        author: article.author,
-                        category: article.category,
-                        pages: article.pages,
-                        doi: article.doi
-                      })}
-                      className={`text-base sm:text-lg font-bold text-[#1E2530] leading-snug font-serif ${article.pdfUrl ? 'cursor-pointer hover:text-[#8E7C68]' : ''} transition-colors`}
-                      title={article.pdfUrl ? "Click to read full PDF paper online" : article.title}
-                    >
-                      {formatTitle(article.title)}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-[#5C5446]">
-                      <span className="font-semibold flex items-center gap-1.5 text-[#2C2C2C]">
-                        <FaUserEdit className="text-[#8E7C68]" /> {article.author}
-                      </span>
-                      {article.pages && (
-                        <span className="text-xs text-gray-400 font-mono">
-                          • {article.pages}
-                        </span>
-                      )}
-                      {article.doi && (
-                        <span className="text-xs text-[#8E7C68] font-mono hidden sm:inline">
-                          • DOI: {article.doi}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Read Article In-Browser Action */}
-                <div className="flex-shrink-0 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-[#F0EBE1] flex items-center gap-2 justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setActivePdfViewer({
-                      url: article.pdfUrl,
-                      title: formatTitle(article.title),
-                      author: article.author,
-                      category: article.category,
-                      pages: article.pages,
-                      doi: article.doi
-                    })}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FAF7F2] hover:bg-[#1E2530] text-[#1E2530] hover:text-white border border-[#E5E0D8] hover:border-[#1E2530] rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer group/btn"
-                  >
-                    <FaBookOpen className="text-[#8E7C68] group-hover/btn:text-white text-xs transition-colors" />
-                    <span>Read Article</span>
-                  </button>
-                </div>
-              </article>
-            ))
-          )}
-        </div>
-      </section>
-      </AnimatedSection>
-
-      {/* 6. PREVIOUS ISSUES SECTION */}
-      <AnimatedSection animation="fade-up" delay={100}>
-      <section className="bg-[#FAF7F2]/60 border-y border-[#E5E0D8] py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-[#1E2530] font-serif uppercase tracking-wide mb-3">
-              Previous Issues
-            </h2>
-            <div className="w-16 h-1 bg-[#8E7C68] mx-auto rounded-full mb-4"></div>
-            <p className="text-[#5C5446] max-w-2xl mx-auto text-sm sm:text-base font-serif">
-              Explore archived volumes documenting the intellectual trajectory and foundational publications of The Literary Scientist.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 mb-10 max-w-5xl mx-auto">
-            {previousIssuesList.map((issue, idx) => (
-              <div
-                key={idx}
-                className="bg-white border border-[#E5E0D8] rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-              >
-                {/* Header Info */}
-                <div>
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="px-3 py-1 bg-[#FAF7F2] border border-[#E5E0D8] text-[#8E7C68] rounded-full text-xs font-bold tracking-wider uppercase shadow-xs">
-                      {issue.status}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
-                      <FaCalendarAlt className="text-[#8E7C68] text-xs" /> {issue.date}
-                    </span>
-                  </div>
-
-                  <Link 
-                    to={issue.link || `/archive?issue=${issue.id || 'vol-1-iss-1'}`}
-                    className="block text-xl sm:text-2xl font-bold text-[#1E2530] font-serif tracking-tight mb-4 hover:text-[#D32F2F] transition-colors cursor-pointer"
-                  >
-                    {issue.volume}
-                  </Link>
-                  <p className="text-xs sm:text-sm text-[#5C5446] mb-6 font-serif leading-relaxed">
-                    {issue.description}
-                  </p>
-                </div>
-
-                {/* Centered Journal Cover (Clickable to redirect to Archive Issue) */}
-                <div className="my-2 flex flex-col items-center">
-                  <Link
-                    to={issue.link || `/archive?issue=${issue.id || 'vol-1-iss-1'}`}
-                    className="relative cursor-pointer w-full max-w-[240px] rounded-2xl overflow-hidden shadow-md border-2 border-white bg-white transform group-hover:scale-[1.03] transition-all duration-300 p-1 block"
-                    title={`View ${issue.volume} in Archive`}
-                  >
-                    <div className="rounded-xl overflow-hidden bg-white flex items-center justify-center">
-                      <img
-                        src={issue.coverImg}
-                        alt={`${issue.volume} Cover`}
-                        className="w-full h-auto max-h-[320px] object-contain block mx-auto"
-                        loading="lazy"
-                      />
-                    </div>
-                  </Link>
-
-                  {/* Direct Link to Archive Issue */}
-                  <Link
-                    to={issue.link || `/archive?issue=${issue.id || 'vol-1-iss-1'}`}
-                    className="mt-5 inline-flex items-center gap-2 px-5 py-2 bg-[#FAF7F2] hover:bg-[#1E2530] text-[#1E2530] hover:text-white border border-[#E5E0D8] hover:border-[#1E2530] rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer group-hover:bg-[#1E2530] group-hover:text-white"
-                  >
-                    <FaBookOpen className="text-xs text-[#8E7C68] group-hover:text-white transition-colors" />
-                    <span>Explore Issue in Archive</span>
-                    <FaArrowRight className="text-[10px]" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center">
-            <Link
-              to="/archive"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#1E2530] text-white rounded-xl font-bold text-sm sm:text-base hover:bg-[#2C384A] transition-all shadow"
-            >
-              Browse Complete Archive <FaArrowRight className="text-xs" />
-            </Link>
-          </div>
-        </div>
       </section>
       </AnimatedSection>
 
@@ -1276,11 +801,11 @@ const Home = () => {
                 <FaBookOpen /> Journal Information & Policy
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1E2530] font-serif mb-6">
-                About The Literary Scientist
+                About LITERARIA
               </h2>
               <div className="space-y-4 text-sm sm:text-base text-[#5C5446] leading-relaxed font-serif">
                 <p>
-                  <strong>The Literary Scientist</strong> is a multilingual (English, Bengali) multi-disciplinary peer-reviewed academic journal for literature and science. The Literary Scientist follows an Open Access Policy for copyright and licensing.
+                  <strong>LITERARIA</strong> is a multilingual (English, Bengali) multi-disciplinary peer-reviewed academic journal for literature and science. LITERARIA follows an Open Access Policy for copyright and licensing.
                 </p>
                 <p>
                   If you are using or reproducing content from this platform, you need to appropriately cite the author(s) and the journal name.
@@ -1344,7 +869,7 @@ const Home = () => {
               </div>
 
               <a
-                href="/Review-Policy-TLS.pdf"
+                href="/publisher-policies"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#1E2530] hover:bg-[#8E7C68] text-white rounded-xl font-bold text-sm transition-all shadow text-center cursor-pointer"
@@ -1362,7 +887,7 @@ const Home = () => {
                 Citation & Attribution
               </h3>
               <p className="text-xs text-[#5C5446] leading-relaxed font-serif">
-                All articles are freely accessible. Users are required to cite the author(s) and <em>The Literary Scientist</em> in all reproductions and academic references.
+                All articles are freely accessible. Users are required to cite the author(s) and <em>LITERARIA</em> in all reproductions and academic references.
               </p>
               <div className="mt-4 pt-4 border-t border-[#E5E0D8]">
                 <Link
@@ -1590,7 +1115,7 @@ const Home = () => {
             </div>
 
             <p className="text-[11px] text-gray-400 mt-5 font-mono">
-              The Literary Scientist • Peer-Reviewed Open Access
+              LITERARIA • Peer-Reviewed Open Access
             </p>
           </div>
         </div>

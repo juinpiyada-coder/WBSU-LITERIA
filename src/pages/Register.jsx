@@ -10,7 +10,6 @@ import {
   FaUserShield, 
   FaEye, 
   FaEyeSlash, 
-  FaCheckCircle, 
   FaArrowRight,
   FaShieldAlt,
   FaBookReader,
@@ -21,8 +20,41 @@ import {
   FaIdBadge,
   FaWhatsapp,
   FaVenusMars,
-  FaUserTie
+  FaUpload,
+  FaBookOpen
 } from 'react-icons/fa';
+
+const DOMAIN_OPTIONS = [
+  "Literary Studies & Comparative Literature (e.g., British Literature, Postcolonial Literature, Comparative Poetics, Translation Studies)",
+  "Digital Humanities & Computational Literary Studies (e.g., Stylometry, Text Mining, Corpus Linguistics, Cultural Analytics)",
+  "Science & Technology Studies (STS) & History of Science (e.g., Philosophy of Science, Scientific Historiography, Medical Humanities)",
+  "Cognitive Science & Neurohumanities (e.g., Empirical Aesthetics, Cognitive Narratology, Evolutionary Literary Theory)",
+  "Environmental Humanities & Eco-criticism (e.g., Climate Fiction, Science and Ecology, Posthumanism)",
+  "Interdisciplinary Physical / Life / Social Sciences (e.g., Evolutionary Biology, Information Sciences, Sociology of Literature)"
+];
+
+const ACADEMIC_POSITIONS = [
+  "Professor",
+  "Associate Professor",
+  "Assistant Professor",
+  "Postdoctoral Fellow",
+  "Doctoral Candidate / PhD Researcher",
+  "Independent Scholar",
+  "Other"
+];
+
+const MONTHLY_HOURS = [
+  "2 – 4 hours / month (approx. 1 paper per quarter)",
+  "5 – 8 hours / month (approx. 1 paper every 1–2 months)",
+  "9 – 12 hours / month (active recurring reviewer)",
+  "15+ hours / month (willing to serve on the extended Review Board)"
+];
+
+const MAX_REVIEWS = [
+  "1 manuscript at a time",
+  "2 manuscripts at a time",
+  "3+ manuscripts"
+];
 
 const roles = [
   {
@@ -32,6 +64,7 @@ const roles = [
     description: 'Submit research manuscripts, track peer review milestones & publish scholarly articles',
     badge: 'Standard Access'
   },
+  /*
   {
     key: 'Reviewer',
     label: 'Peer Reviewer',
@@ -46,6 +79,7 @@ const roles = [
     description: 'Screen submissions, coordinate peer review boards, copyediting & issue publications',
     badge: 'Editorial Board'
   }
+  */
 ];
 
 const identityProofOptions = [
@@ -57,13 +91,8 @@ const identityProofOptions = [
   { value: 'Other', label: 'Other Government / Institutional ID', placeholder: 'e.g. Institutional ID / Govt Card Number' },
 ];
 
-const userDesignationOptions = [
-  { value: 'Research Scholar', label: 'Research Scholar', desc: 'Ph.D. Scholar, JRF, SRF, Post-Doctoral Fellow' },
-  { value: 'Researcher', label: 'Researcher / Scientist', desc: 'Scientist, Independent Researcher, Research Fellow' },
-  { value: 'Faculty', label: 'Faculty / Professor', desc: 'Assistant Professor, Associate Professor, Dean, Lecturer' },
-  { value: 'Student', label: 'Student', desc: 'Undergraduate, Postgraduate, Master\'s Student' },
-  { value: 'Other', label: 'Other Professional', desc: 'Industry Expert, Academic Consultant, Other' }
-];
+const inputClass = "w-full px-4 py-3 bg-white border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium transition-all placeholder:text-slate-400";
+const labelClass = "block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5";
 
 const Register = () => {
   const [selectedRole, setSelectedRole] = useState('Author');
@@ -82,8 +111,25 @@ const Register = () => {
   const [instituteIdNumber, setInstituteIdNumber] = useState('');
   const [identityProofType, setIdentityProofType] = useState('Aadhaar Card');
   const [identityProofNumber, setIdentityProofNumber] = useState('');
-  const [userDesignation, setUserDesignation] = useState('Researcher');
   const [instituteIdFile, setInstituteIdFile] = useState(null);
+
+  // Reviewer-specific Form 1 fields (Activated when selectedRole === 'Reviewer')
+  const [reviewerData, setReviewerData] = useState({
+    academic_position: 'Assistant Professor',
+    academic_position_other: '',
+    orcid_or_scholar_url: '',
+    primary_domains: [],
+    primary_domains_other: '',
+    specific_research_area: '',
+    keywords_raw: '',
+    sample_publications: '',
+    dissertation_doc_id: null,
+    monthly_hours: '5 – 8 hours / month (approx. 1 paper every 1–2 months)',
+    max_simultaneous_reviews: '1 manuscript at a time',
+    cope_ethics_agreement: false
+  });
+  const [dissertationFile, setDissertationFile] = useState(null);
+  const [dissertationUploading, setDissertationUploading] = useState(false);
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -155,6 +201,34 @@ const Register = () => {
       return;
     }
 
+    if (selectedRole === 'Reviewer') {
+      if (reviewerData.academic_position === 'Other' && !reviewerData.academic_position_other.trim()) {
+        setError('Please specify your academic position in the Other field.');
+        return;
+      }
+      if (reviewerData.primary_domains.length === 0 && !reviewerData.primary_domains_other.trim()) {
+        setError('Please select at least one primary academic domain.');
+        return;
+      }
+      if (!reviewerData.specific_research_area.trim()) {
+        setError('Please enter your specific research area / field of expertise.');
+        return;
+      }
+      const rawKeywords = reviewerData.keywords_raw.split(',').map(k => k.trim()).filter(k => k.length > 0);
+      if (rawKeywords.length !== 20) {
+        setError(`Please provide exactly 20 comma-separated keywords of expertise (Currently: ${rawKeywords.length}/20).`);
+        return;
+      }
+      if (!reviewerData.sample_publications.trim()) {
+        setError('Please provide proof of research / sample publications (DOIs & links).');
+        return;
+      }
+      if (!reviewerData.cope_ethics_agreement) {
+        setError('You must agree to the COPE peer review guidelines and confidentiality.');
+        return;
+      }
+    }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match. Please verify your password.');
       return;
@@ -187,6 +261,24 @@ const Register = () => {
         }
       }
 
+      let dissertationDocId = reviewerData.dissertation_doc_id;
+      if (selectedRole === 'Reviewer' && dissertationFile && !dissertationDocId) {
+        try {
+          const dData = new FormData();
+          dData.append('file', dissertationFile);
+          const dRes = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/docs/upload`, {
+            method: 'POST',
+            body: dData
+          });
+          const dJson = await dRes.json();
+          if (dJson.data?.doc_id) {
+            dissertationDocId = dJson.data.doc_id;
+          }
+        } catch (dErr) {
+          console.warn('Dissertation file upload failed non-critically:', dErr);
+        }
+      }
+
       const fullDisplayName = title ? `${title} ${displayName}` : displayName;
       const data = await apiFetch('/auth/signup', {
         method: 'POST',
@@ -202,8 +294,20 @@ const Register = () => {
           institute_id_number: instituteIdNumber.trim(),
           identity_proof_type: identityProofType,
           identity_proof_number: identityProofNumber.trim(),
-          user_designation: userDesignation,
-          institute_id_doc_id: instituteIdDocId
+          institute_id_doc_id: instituteIdDocId,
+          // Form 1 fields (for Reviewer registration)
+          academic_position: selectedRole === 'Reviewer' ? reviewerData.academic_position : null,
+          academic_position_other: selectedRole === 'Reviewer' ? reviewerData.academic_position_other : null,
+          orcid_or_scholar_url: selectedRole === 'Reviewer' ? reviewerData.orcid_or_scholar_url : null,
+          primary_domains: selectedRole === 'Reviewer' ? reviewerData.primary_domains : null,
+          primary_domains_other: selectedRole === 'Reviewer' ? reviewerData.primary_domains_other : null,
+          specific_research_area: selectedRole === 'Reviewer' ? reviewerData.specific_research_area : null,
+          keywords_20: selectedRole === 'Reviewer' ? reviewerData.keywords_raw : null,
+          sample_publications: selectedRole === 'Reviewer' ? reviewerData.sample_publications : null,
+          dissertation_doc_id: selectedRole === 'Reviewer' ? dissertationDocId : null,
+          monthly_hours: selectedRole === 'Reviewer' ? reviewerData.monthly_hours : null,
+          max_simultaneous_reviews: selectedRole === 'Reviewer' ? reviewerData.max_simultaneous_reviews : null,
+          cope_ethics_agreement: selectedRole === 'Reviewer' ? (reviewerData.cope_ethics_agreement ? 1 : 0) : null
         }
       });
 
@@ -277,7 +381,6 @@ const Register = () => {
           institute_id_number: instituteIdNumber || '',
           identity_proof_type: identityProofType,
           identity_proof_number: identityProofNumber || '',
-          user_designation: userDesignation,
           institute_id_doc_id: instituteIdDocId
         }
       });
@@ -317,7 +420,7 @@ const Register = () => {
             Choose Your Primary Role
           </label>
 
-          <div className="grid grid-cols-3 gap-2 p-1.5 bg-[#FAF9F6] rounded-2xl border border-[#E5E0D8]">
+          <div className="grid grid-cols-1 gap-2 p-1.5 bg-[#FAF9F6] rounded-2xl border border-[#E5E0D8]">
             {roles.map(role => {
               const Icon = role.icon;
               const isSelected = selectedRole === role.key;
@@ -363,10 +466,10 @@ const Register = () => {
         )}
 
         {/* Registration Form */}
-        <form onSubmit={handleRegister} className="space-y-5">
-          
-          {/* Section 1: Personal & Name Info */}
-          <div className="space-y-4">
+        <form onSubmit={handleRegister} className="space-y-6">
+
+          {/* Section 1: Personal & Identity */}
+          <section className="space-y-4">
             <div className="pb-1 border-b border-slate-100 flex items-center gap-2">
               <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">1. Personal & Identity</span>
             </div>
@@ -374,14 +477,14 @@ const Register = () => {
             {/* Title & Full Name */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="w-full sm:w-1/3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5" htmlFor="title">
+                <label className={labelClass} htmlFor="title">
                   Title
                 </label>
                 <select
                   id="title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3.5 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium"
+                  className={inputClass}
                 >
                   <option value="">None</option>
                   <option value="Dr.">Dr.</option>
@@ -393,7 +496,7 @@ const Register = () => {
               </div>
 
               <div className="w-full sm:w-2/3">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5" htmlFor="displayName">
+                <label className={labelClass} htmlFor="displayName">
                   Full Name *
                 </label>
                 <input
@@ -401,7 +504,7 @@ const Register = () => {
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                  className={inputClass}
                   placeholder="Jane Doe"
                   required
                 />
@@ -411,7 +514,7 @@ const Register = () => {
             {/* Gender & Citizenship */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="gender">
+                <label className={labelClass} htmlFor="gender">
                   <FaVenusMars className="text-slate-400" /> Gender *
                 </label>
                 <select
@@ -419,7 +522,7 @@ const Register = () => {
                   required
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-3.5 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium"
+                  className={inputClass}
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
@@ -429,7 +532,7 @@ const Register = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="citizenship">
+                <label className={labelClass} htmlFor="citizenship">
                   <FaGlobe className="text-slate-400" /> Citizenship / Nationality *
                 </label>
                 <select
@@ -437,7 +540,7 @@ const Register = () => {
                   required
                   value={citizenship}
                   onChange={(e) => setCitizenship(e.target.value)}
-                  className="w-full px-3.5 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium"
+                  className={inputClass}
                 >
                   <option value="">Select Country</option>
                   {COUNTRIES.map((c) => (
@@ -448,49 +551,61 @@ const Register = () => {
                 </select>
               </div>
             </div>
+          </section>
 
-          </div>
-
-          {/* Section 2: Academic Affiliation & Category */}
-          <div className="space-y-4 pt-2">
+          {/* Section 2: Academic Profile */}
+          <section className="space-y-4 pt-2">
             <div className="pb-1 border-b border-slate-100 flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">2. Academic & Institutional Affiliation</span>
+              <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">2. Academic Profile</span>
             </div>
 
-            {/* Academic Category / Designation (Researcher, Faculty, Student) */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-2 flex items-center gap-1.5">
-                <FaUserTie className="text-slate-400" /> Academic Designation / Status *
-              </label>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                {userDesignationOptions.map(opt => {
-                  const isChecked = userDesignation === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setUserDesignation(opt.value)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
-                        isChecked
-                          ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950 font-bold shadow-xs'
-                          : 'border-slate-200 bg-[#FAF9F6] hover:bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold leading-tight">{opt.label}</span>
-                        {isChecked && <FaCheckCircle className="text-indigo-600 text-xs shrink-0 ml-1" />}
-                      </div>
-                      <p className="text-[10px] text-slate-500 font-normal mt-1 leading-tight">{opt.desc}</p>
-                    </button>
-                  );
-                })}
+            {/* Current Academic Position / Rank (Peer Reviewer only) */}
+            {selectedRole === 'Reviewer' && (
+              <div>
+                <label className={labelClass}>
+                  <FaBookReader className="text-slate-400" /> Current Academic Position / Rank *
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {ACADEMIC_POSITIONS.map(pos => {
+                    const isChecked = reviewerData.academic_position === pos;
+                    return (
+                      <label
+                        key={pos}
+                        className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                          isChecked
+                            ? 'border-[#1E2530] bg-white text-[#1E2530] font-bold shadow-xs'
+                            : 'border-[#E5E0D8] bg-white/60 text-[#5C5446] hover:bg-white'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="reg_academic_pos"
+                          value={pos}
+                          checked={isChecked}
+                          onChange={() => setReviewerData(prev => ({ ...prev, academic_position: pos }))}
+                          className="accent-[#1E2530]"
+                        />
+                        <span className="truncate">{pos}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {reviewerData.academic_position === 'Other' && (
+                  <input
+                    type="text"
+                    required
+                    placeholder="Specify academic position..."
+                    value={reviewerData.academic_position_other}
+                    onChange={e => setReviewerData(prev => ({ ...prev, academic_position_other: e.target.value }))}
+                    className={`${inputClass} mt-2`}
+                  />
+                )}
               </div>
-            </div>
+            )}
 
             {/* Affiliation / Institute Name */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="affiliation">
+              <label className={labelClass} htmlFor="affiliation">
                 <FaBuilding className="text-slate-400" /> Affiliation / Institute / University Name *
               </label>
               <input
@@ -499,15 +614,46 @@ const Register = () => {
                 required
                 value={affiliation}
                 onChange={(e) => setAffiliation(e.target.value)}
-                className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                className={inputClass}
                 placeholder="e.g. Department of English, University of Delhi"
               />
             </div>
 
-            {/* WhatsApp Number & Institute ID Number */}
+            {/* ORCID iD / Google Scholar (Peer Reviewer only) */}
+            {selectedRole === 'Reviewer' && (
+              <div>
+                <label className={labelClass} htmlFor="orcid">
+                  <FaBookOpen className="text-slate-400" /> ORCID ID / Google Scholar Profile
+                </label>
+                <input
+                  id="orcid"
+                  type="url"
+                  placeholder="https://orcid.org/0000-0002-1825-0097"
+                  value={reviewerData.orcid_or_scholar_url}
+                  onChange={e => setReviewerData(prev => ({ ...prev, orcid_or_scholar_url: e.target.value }))}
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            {/* Institute ID & WhatsApp Number */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="whatsappNumber">
+                <label className={labelClass} htmlFor="instituteIdNumber">
+                  <FaIdBadge className="text-slate-400" /> Institute ID No. / Roll No.
+                </label>
+                <input
+                  id="instituteIdNumber"
+                  type="text"
+                  value={instituteIdNumber}
+                  onChange={(e) => setInstituteIdNumber(e.target.value)}
+                  className={inputClass}
+                  placeholder="e.g. EMP10482 / ROLL2024"
+                />
+              </div>
+
+              <div>
+                <label className={labelClass} htmlFor="whatsappNumber">
                   <FaWhatsapp className="text-emerald-500" /> WhatsApp Number *
                 </label>
                 <input
@@ -516,22 +662,8 @@ const Register = () => {
                   required
                   value={whatsappNumber}
                   onChange={(e) => setWhatsappNumber(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                  className={inputClass}
                   placeholder="e.g. +91 9876543210"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="instituteIdNumber">
-                  <FaIdBadge className="text-slate-400" /> Institute ID / Roll Number
-                </label>
-                <input
-                  id="instituteIdNumber"
-                  type="text"
-                  value={instituteIdNumber}
-                  onChange={(e) => setInstituteIdNumber(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
-                  placeholder="e.g. EMP10482 / ROLL2024"
                 />
               </div>
             </div>
@@ -539,15 +671,15 @@ const Register = () => {
             {/* Identity Proof Selector & ID Number */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="identityProofType">
-                  <FaIdCard className="text-slate-400" /> Identity Proof Type *
+                <label className={labelClass} htmlFor="identityProofType">
+                  <FaIdCard className="text-slate-400" /> Identity Proof *
                 </label>
                 <select
                   id="identityProofType"
                   required
                   value={identityProofType}
                   onChange={(e) => setIdentityProofType(e.target.value)}
-                  className="w-full px-3.5 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium"
+                  className={inputClass}
                 >
                   {identityProofOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -556,8 +688,8 @@ const Register = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="identityProofNumber">
-                  Identity Proof Number / ID *
+                <label className={labelClass} htmlFor="identityProofNumber">
+                  Identity Proof No. *
                 </label>
                 <input
                   id="identityProofNumber"
@@ -565,15 +697,16 @@ const Register = () => {
                   required
                   value={identityProofNumber}
                   onChange={(e) => setIdentityProofNumber(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                  className={inputClass}
                   placeholder={currentIdPlaceholder}
                 />
               </div>
             </div>
 
-            <div className="mt-3">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5 flex items-center gap-1.5" htmlFor="instituteIdFile">
-                <FaIdCard className="text-slate-400" /> Upload Identity Proof Document *
+            {/* Upload Identity Proof Document */}
+            <div>
+              <label className={labelClass} htmlFor="instituteIdFile">
+                <FaUpload className="text-slate-400" /> Upload Identity Proof Document *
               </label>
               <input
                 id="instituteIdFile"
@@ -581,22 +714,239 @@ const Register = () => {
                 accept=".pdf,.jpg,.jpeg,.png"
                 required
                 onChange={(e) => setInstituteIdFile(e.target.files[0])}
-                className="w-full px-4 py-2.5 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1E2530] file:text-white hover:file:bg-[#2C384A]"
+                className="w-full px-4 py-2.5 bg-white border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] text-sm text-[#2C2C2C] font-medium transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1E2530] file:text-white hover:file:bg-[#2C384A]"
               />
               <p className="text-[10px] text-slate-500 mt-1">Please upload a clear scanned copy of your selected identity proof (PDF, JPG, PNG). Max 5MB.</p>
             </div>
+          </section>
 
-          </div>
+          {/* Section 2.1: Research Profile & Expertise Specialization (Peer Reviewer only) */}
+          {selectedRole === 'Reviewer' && (
+            <section className="space-y-4 pt-2">
+              <div className="pb-1 border-b border-slate-100 flex items-center gap-2">
+                <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">2.1 Research Profile & Expertise Specialization</span>
+              </div>
 
-          {/* Section 3: Credentials */}
-          <div className="space-y-4 pt-2">
+              <div className="p-5 bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl space-y-5">
+                {/* Primary Academic Domains */}
+                <div>
+                  <label className={labelClass}>
+                    <FaBookOpen className="text-slate-400" /> Primary Academic Domains & Disciplines *
+                  </label>
+                  <div className="space-y-2 p-3 bg-white rounded-xl border border-[#E5E0D8] max-h-44 overflow-y-auto">
+                    {DOMAIN_OPTIONS.map((domain, i) => (
+                      <label key={i} className="flex items-start gap-2 text-xs text-[#4A443D] cursor-pointer leading-snug">
+                        <input
+                          type="checkbox"
+                          checked={reviewerData.primary_domains.includes(domain)}
+                          onChange={() => {
+                            setReviewerData(prev => {
+                              const exists = prev.primary_domains.includes(domain);
+                              return {
+                                ...prev,
+                                primary_domains: exists
+                                  ? prev.primary_domains.filter(d => d !== domain)
+                                  : [...prev.primary_domains, domain]
+                              };
+                            });
+                          }}
+                          className="mt-0.5 rounded accent-[#1E2530]"
+                        />
+                        <span>{domain}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2.1.1 Other Domain */}
+                <div>
+                  <label className={labelClass} htmlFor="primaryDomainsOther">
+                    2.1.1 Other Domain (if any)
+                  </label>
+                  <input
+                    id="primaryDomainsOther"
+                    type="text"
+                    placeholder="e.g. Medical Humanities, Book History..."
+                    value={reviewerData.primary_domains_other}
+                    onChange={e => setReviewerData(prev => ({ ...prev, primary_domains_other: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* 2.1.2 Specific Research Area */}
+                <div>
+                  <label className={labelClass} htmlFor="specificResearchArea">
+                    2.1.2 Specific Research Area / Field of Expertise *
+                  </label>
+                  <textarea
+                    id="specificResearchArea"
+                    required
+                    rows={2}
+                    placeholder="e.g. 19th-century speculative fiction & thermodynamics, Stylometry..."
+                    value={reviewerData.specific_research_area}
+                    onChange={e => setReviewerData(prev => ({ ...prev, specific_research_area: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+
+                {/* 2.1.3 Keywords */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D]" htmlFor="keywordsRaw">
+                      2.1.3 20 Keywords of Your Expertise *
+                    </label>
+                    {(() => {
+                      const kwCount = reviewerData.keywords_raw.split(',').map(k => k.trim()).filter(k => k.length > 0).length;
+                      return (
+                        <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                          kwCount === 20 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+                        }`}>
+                          {kwCount} / 20 Keywords
+                        </span>
+                      );
+                    })()}
+                  </div>
+                  <textarea
+                    id="keywordsRaw"
+                    required
+                    rows={3}
+                    placeholder="Enter exactly 20 comma-separated keywords or phrases..."
+                    value={reviewerData.keywords_raw}
+                    onChange={e => setReviewerData(prev => ({ ...prev, keywords_raw: e.target.value }))}
+                    className={`${inputClass} font-mono text-xs`}
+                  />
+                </div>
+
+                {/* 2.1.4 Proof of Research */}
+                <div>
+                  <label className={labelClass} htmlFor="samplePublications">
+                    2.1.4 Proof of Research / Sample Publications (DOIs & Links) *
+                  </label>
+                  <textarea
+                    id="samplePublications"
+                    required
+                    rows={2}
+                    placeholder="1. https://doi.org/10.1093/...&#10;2. https://doi.org/10.1080/..."
+                    value={reviewerData.sample_publications}
+                    onChange={e => setReviewerData(prev => ({ ...prev, sample_publications: e.target.value }))}
+                    className={`${inputClass} font-mono text-xs`}
+                  />
+                </div>
+
+                {/* 2.1.5 Dissertation / Thesis */}
+                <div>
+                  <label className={labelClass}>
+                    2.1.5 Academic Dissertation or Thesis Title (Optional)
+                  </label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-[#E5E0D8] rounded-xl text-xs font-bold text-[#4A443D] cursor-pointer hover:bg-[#FAF9F6] transition-all">
+                      <FaUpload className="text-[#8E7C68] text-[10px]" />
+                      <span>{dissertationUploading ? 'Uploading...' : 'Upload First Page / Title PDF'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,image/png,image/jpeg"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setDissertationFile(file);
+                          setDissertationUploading(true);
+                          try {
+                            const dData = new FormData();
+                            dData.append('file', file);
+                            const res = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/docs/upload`, {
+                              method: 'POST',
+                              body: dData
+                            });
+                            const json = await res.json();
+                            if (json.data?.doc_id) {
+                              setReviewerData(prev => ({ ...prev, dissertation_doc_id: json.data.doc_id }));
+                              toast.success('Dissertation proof uploaded!');
+                            }
+                          } catch (err) {
+                            console.warn('Upload err', err);
+                          } finally {
+                            setDissertationUploading(false);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {dissertationFile && (
+                      <span className="text-emerald-700 font-bold text-xs truncate max-w-xs">{dissertationFile.name}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Section 3: Availability & Time Commitment (Peer Reviewer only) */}
+          {selectedRole === 'Reviewer' && (
+            <section className="space-y-4 pt-2">
+              <div className="pb-1 border-b border-slate-100 flex items-center gap-2">
+                <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">3. Availability & Time Commitment</span>
+              </div>
+
+              <div className="p-5 bg-[#FAF9F6] border border-[#E5E0D8] rounded-2xl space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass} htmlFor="monthlyHours">
+                      3.1.1 Dedicated Monthly Hours *
+                    </label>
+                    <select
+                      id="monthlyHours"
+                      value={reviewerData.monthly_hours}
+                      onChange={e => setReviewerData(prev => ({ ...prev, monthly_hours: e.target.value }))}
+                      className={inputClass}
+                    >
+                      {MONTHLY_HOURS.map((h, i) => (
+                        <option key={i} value={h}>{h}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={labelClass} htmlFor="maxReviews">
+                      3.1.2 Max Simultaneous Reviews *
+                    </label>
+                    <select
+                      id="maxReviews"
+                      value={reviewerData.max_simultaneous_reviews}
+                      onChange={e => setReviewerData(prev => ({ ...prev, max_simultaneous_reviews: e.target.value }))}
+                      className={inputClass}
+                    >
+                      {MAX_REVIEWS.map((m, i) => (
+                        <option key={i} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-2.5 p-3.5 bg-white border border-[#E5E0D8] rounded-xl cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={reviewerData.cope_ethics_agreement}
+                    onChange={e => setReviewerData(prev => ({ ...prev, cope_ethics_agreement: e.target.checked }))}
+                    className="mt-0.5 rounded accent-[#1E2530]"
+                  />
+                  <span className="text-[11px] text-[#5C5446] leading-relaxed">
+                    <strong className="block text-[#4A443D] mb-0.5">3.1.3 Reviewer Ethics & Agreement *</strong>
+                    I agree to adhere to COPE (Committee on Publication Ethics) peer review guidelines, maintain strict double-blind confidentiality, and declare any conflicts of interest.
+                  </span>
+                </label>
+              </div>
+            </section>
+          )}
+
+          {/* Section 4: Portal Login Credentials */}
+          <section className="space-y-4 pt-2">
             <div className="pb-1 border-b border-slate-100 flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">3. Portal Login Credentials</span>
+              <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">{selectedRole === 'Reviewer' ? '4.' : '3.'} Portal Login Credentials</span>
             </div>
 
             {/* Email Address */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5" htmlFor="email">
+              <label className={labelClass} htmlFor="email">
                 Institutional / Work Email Address *
               </label>
               <input
@@ -604,7 +954,7 @@ const Register = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                className={inputClass}
                 placeholder="jane.doe@university.edu"
                 required
               />
@@ -613,7 +963,7 @@ const Register = () => {
             {/* Password */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D]" htmlFor="password">
+                <label className={labelClass} htmlFor="password">
                   Password *
                 </label>
                 <button
@@ -629,7 +979,7 @@ const Register = () => {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                className={inputClass}
                 placeholder="Minimum 6 characters"
                 required
               />
@@ -637,7 +987,7 @@ const Register = () => {
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#4A443D] mb-1.5" htmlFor="confirmPassword">
+              <label className={labelClass} htmlFor="confirmPassword">
                 Confirm Password *
               </label>
               <input
@@ -645,12 +995,12 @@ const Register = () => {
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl focus:outline-none focus:border-[#8E7C68] focus:bg-white text-sm text-[#2C2C2C] font-medium transition-all"
+                className={inputClass}
                 placeholder="Re-enter password"
                 required
               />
             </div>
-          </div>
+          </section>
 
           {/* Submit Button */}
           <button
