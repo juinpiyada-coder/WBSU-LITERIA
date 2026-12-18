@@ -166,7 +166,7 @@ const CurrentIssue = () => {
     date: "July, 2025",
     volume: "Volume I",
     issue: "Issue III",
-    coverImg: "/annousments/image2.png",
+    coverImg: "/literaria-inaugural-cover.jpg",
     description: "This edition brings together rigorous cross-disciplinary investigations exploring contemporary mythological literature, cinema, gendered rural agency, folk art traditions, eco-criticism, and transnational identities."
   });
   const [activePdfViewer, setActivePdfViewer] = useState(null);

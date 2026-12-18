@@ -19,6 +19,46 @@ import {
 
 const defaultArchiveVolumes = [
   {
+    id: "vol-1-iss-1-2026",
+    volumeNumber: 1,
+    issueNumber: 1,
+    year: 2026,
+    volume: "Volume I, Issue I",
+    date: "January, 2026",
+    status: "Latest Published Issue",
+    coverImg: "/literaria-inaugural-cover.jpg",
+    description: "Inaugural issue of LITERARIA: A Journal of the Department of English, WBSU, featuring 11 peer-reviewed articles across literary theory, cultural studies, gender, mythology, and interdisciplinary humanities.",
+    articles: [
+      {
+        id: 1,
+        title: "Engineered Outrage: Youth, Media and the Ritual of Violence in Adolescence.",
+        author: "Bikiran Dhar",
+        pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0130012026.pdf",
+        category: "MEDIA & CULTURAL STUDIES",
+        pages: "LIT01",
+        doi: ""
+      },
+      {
+        id: 2,
+        title: "Brihannala as a non-binary form of Arjun in Mahabharata: the history and politics behind the myth.",
+        author: "Prarthana Roy",
+        pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0230012026.pdf",
+        category: "GENDER & MYTHOLOGY",
+        pages: "LIT02",
+        doi: ""
+      },
+      {
+        id: 3,
+        title: "The Unfinished City: Partition, Memory and the Post-Colonial Urban Experience in Amitav Ghosh’s The Shadow Lines.",
+        author: "Anusua Roy",
+        pdfUrl: "https://literaria-ajournaloftheenglishdepartmentwbsu.org/wp-content/uploads/2026/02/LIT0330012026.pdf",
+        category: "POSTCOLONIAL STUDIES",
+        pages: "LIT03",
+        doi: ""
+      }
+    ]
+  },
+  {
     id: "vol-1-iss-3",
     volumeNumber: 1,
     issueNumber: 3,

@@ -490,6 +490,98 @@ const Home = () => {
       />
       
       {/* 1. CINEMATIC FEATURED RESEARCH PAPERS SLIDER */}
+      <section
+        ref={sliderRef}
+        onMouseEnter={() => setIsSliderPaused(true)}
+        onMouseLeave={() => setIsSliderPaused(false)}
+        className="relative bg-[#1E2530] text-white overflow-hidden border-b border-[#8E7C68]/30"
+      >
+        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 relative z-10">
+          <div className="flex items-center justify-between mb-4">
+            <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#8E7C68]/20 border border-[#8E7C68]/40 text-[#D4AF37] rounded-full text-xs font-bold uppercase tracking-wider">
+              Featured Research • {currentPaper.volume}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous slide"
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                <FaChevronLeft className="text-xs" />
+              </button>
+              <span className="text-xs text-gray-300 font-mono">
+                {activeSlideIndex + 1} / {featuredSliderPapers.length}
+              </span>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next slide"
+                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                <FaChevronRight className="text-xs" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-9 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                {currentPaper.category}
+              </p>
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-serif leading-snug text-white">
+                {currentPaper.title}
+              </h2>
+              <p className="text-sm text-gray-300 font-serif">
+                By <span className="font-semibold text-white">{currentPaper.author}</span>
+              </p>
+              <p className="text-sm text-gray-400 line-clamp-2 max-w-3xl">
+                {currentPaper.abstract}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setActivePdfViewer({
+                    title: currentPaper.title,
+                    author: currentPaper.author,
+                    pdfUrl: currentPaper.pdfUrl
+                  })}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#8E7C68] hover:bg-[#7D6B57] text-white rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                >
+                  <FaFilePdf /> Read Paper
+                </button>
+                <Link
+                  to="/current-issue"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs sm:text-sm font-semibold transition-all"
+                >
+                  View Current Issue <FaArrowRight className="text-xs" />
+                </Link>
+              </div>
+            </div>
+            <div className="hidden md:flex md:col-span-3 justify-end">
+              <img
+                src={currentPaper.coverImg || "/literaria-inaugural-cover.jpg"}
+                alt={currentPaper.title}
+                className="w-32 h-44 object-cover rounded-xl border border-white/20 shadow-lg"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-1.5 mt-6">
+            {featuredSliderPapers.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => goToSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  idx === activeSlideIndex ? 'w-6 bg-[#D4AF37]' : 'w-1.5 bg-white/30 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
       {/* 2. JOURNAL INTRODUCTION & MISSION HERO SECTION */}
       <AnimatedSection animation="fade-in" duration={800}>
       <section className="bg-gradient-to-b from-white via-[#FAF7F2] to-[#F3EEE5] border-b border-[#E5E0D8] py-16 md:py-20 px-4 relative overflow-hidden">
@@ -500,7 +592,7 @@ const Home = () => {
         <div className="max-w-6xl mx-auto text-center relative z-10">
           
           <AnimatedSection animation="fade-up" delay={100}>
-          {/* ISSN & Badges */}
+          {/* Journal Badges */}
           <div className="flex flex-wrap justify-center items-center gap-2 md:gap-3 mb-6">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-[#1E2530] text-[#F9F6F0] rounded-full text-xs md:text-sm font-semibold tracking-wider shadow-sm">
               <FaAward className="text-[#D4AF37]" /> Department of English, WBSU
@@ -533,7 +625,7 @@ const Home = () => {
           <AnimatedSection animation="fade-up" delay={400}>
           {/* Tagline / Brief Mission */}
           <p className="text-base sm:text-lg text-[#5C5446] max-w-3xl mx-auto leading-relaxed mb-10 font-serif">
-            Dedicated to fostering cross-disciplinary scholarship, bridging empirical scientific inquiry and creative literary exploration. Published thrice a year online since 2023 with an upcoming print edition.
+            Dedicated to fostering cross-disciplinary scholarship, bridging empirical scientific inquiry and creative literary exploration. Published yearly online with an upcoming print edition.
           </p>
           </AnimatedSection>
 
@@ -715,17 +807,17 @@ const Home = () => {
             <div className="md:col-span-4 lg:col-span-3 flex justify-center">
               <div
                 onClick={() => setActiveModalPoster({
-                  src: currentIssueInfo?.coverImg || "/annousments/image2.png",
+                  src: currentIssueInfo?.coverImg || "/literaria-inaugural-cover.jpg",
                   title: `LITERARIA — ${currentIssueInfo?.title || 'Our Latest Contribution Volume I Issue I (Jan 2026) is live..'}`,
                   subtitle: `Official Issue Cover Artwork • Department of English, WBSU`,
-                  downloadName: "The_Literary_Scientist_Current_Cover.png",
+                  downloadName: "Literaria_Vol_1_Issue_1_Cover.jpg",
                   pdfLink: liveArticles[0]?.pdfUrl || null
                 })}
                 className="relative group cursor-pointer w-full max-w-[210px] rounded-2xl overflow-hidden shadow-md border border-[#E5E0D8] hover:border-[#8E7C68] transform transition-all duration-300 hover:scale-[1.03] bg-white p-1.5"
               >
                 <div className="rounded-xl overflow-hidden bg-white relative">
                   <img
-                    src={currentIssueInfo?.coverImg || "/annousments/image2.png"}
+                    src={currentIssueInfo?.coverImg || "/literaria-inaugural-cover.jpg"}
                     alt={`${currentIssueInfo?.title || 'Current Issue'} Cover`}
                     className="w-full h-auto max-h-[290px] object-contain block mx-auto"
                     loading="lazy"
@@ -763,10 +855,10 @@ const Home = () => {
                 <button
                   type="button"
                   onClick={() => setActiveModalPoster({
-                    src: currentIssueInfo?.coverImg || "/annousments/image2.png",
+                    src: currentIssueInfo?.coverImg || "/literaria-inaugural-cover.jpg",
                     title: `LITERARIA — ${currentIssueInfo?.title || 'Current Issue'}`,
                     subtitle: `Official Issue Cover Artwork • Department of English, WBSU`,
-                    downloadName: "The_Literary_Scientist_Current_Cover.png",
+                    downloadName: "Literaria_Vol_1_Issue_1_Cover.jpg",
                     pdfLink: liveArticles[0]?.pdfUrl || null
                   })}
                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#FAF7F2] hover:bg-[#EFE9DF] text-[#1E2530] border border-[#E5E0D8] rounded-lg text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer"
@@ -774,12 +866,12 @@ const Home = () => {
                   <FaQrcode className="text-[#8E7C68]" /> View Cover & Details
                 </button>
 
-                <a
-                  href="#articles-list"
+                <Link
+                  to="/current-issue"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#1E2530] hover:bg-[#2C384A] text-white rounded-lg text-xs sm:text-sm font-bold transition-all shadow-sm cursor-pointer"
                 >
                   <FaBookOpen /> Jump to Articles ({filteredArticles.length})
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -811,7 +903,7 @@ const Home = () => {
                   If you are using or reproducing content from this platform, you need to appropriately cite the author(s) and the journal name.
                 </p>
                 <p>
-                  The journal has published its issues thrice a year online since 2023. We are going to publish in print version very soon.
+                  The journal publishes its issues yearly online. We are going to publish in print version very soon.
                 </p>
               </div>
 
@@ -828,7 +920,7 @@ const Home = () => {
                   <FaCalendarAlt className="text-[#8E7C68] mt-1 flex-shrink-0" />
                   <div>
                     <h4 className="text-xs font-bold text-[#1E2530] uppercase">Frequency</h4>
-                    <p className="text-xs text-gray-500">Thrice a Year</p>
+                    <p className="text-xs text-gray-500">Yearly</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
